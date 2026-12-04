@@ -1,0 +1,12 @@
+# Never commit secrets or large binaries
+*.iso
+*.img
+id_ed25519
+id_ed25519.*
+!id_ed25519.pub.example
+*.pem
+*.key
+.env
+*password*
+*secret*
+# Screenshots must be redacted before commit (see portfolio/screenshots/README.md)
