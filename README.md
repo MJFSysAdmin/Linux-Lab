@@ -14,7 +14,7 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 
 | Stage | Topic | Status |
 |---|---|---|
-| 01 | Proxmox foundation | 🟡 In progress (see checklist) |
+| 01 | Proxmox foundation (Linux scope) | ✅ Complete — Windows template moved to Stage 02 |
 | 02 | Identity (AD, DNS, DHCP, GPO) | ⚪ Planned |
 | 03 | Endpoint management | ⚪ Planned |
 | 04 | Monitoring | ⚪ Planned |

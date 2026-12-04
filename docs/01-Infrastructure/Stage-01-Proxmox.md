@@ -1,7 +1,7 @@
 # Stage 01 — Proxmox Foundation / Fundación Proxmox
 
 **Author:** Marcelo Ferrari · **Role:** Senior IT Operations & Service Delivery Leader
-**Date started:** 2026-12-03 · **Status:** 🟡 In progress / En curso
+**Date started:** 2026-12-03 · **Status:** ✅ Linux scope complete / Alcance Linux completo (Windows template moved to Stage 02)
 
 ---
 
@@ -163,7 +163,28 @@ The empty `machine-id` gives every clone its own identity (important for DHCP an
 
 **Clone test — VM 101 `LINUX01`:** full clone, Cloud-Init user `labadmin` + SSH key. Result: SSH login **without password** succeeded, hostname applied by cloud-init (`labadmin@LINUX01`).
 
-> The clone received `192.168.0.81` by DHCP. For servers that will be monitored, set a static IP in Cloud-Init (`ip=192.168.0.51/24,gw=192.168.0.1`).
+> The clone first received `192.168.0.81` by DHCP. A static IP was then set in Cloud-Init (`ip=192.168.0.51/24,gw=192.168.0.1`) followed by *Regenerate Image* and a full shutdown/start. Verified: `LINUX01` answers on **192.168.0.51**, key-based SSH works, and the interface is named `eth0` (not `ens18` as in the template).
+>
+> Clone verification: `/etc/machine-id` was generated on first boot (unique to the clone) and `qemu-guest-agent` is `active (running)`.
+
+### Day 6 — Backup and restore validation / Backup y validación de restore
+
+**Scheduled job** (Datacenter → Backup):
+
+| Field | Value |
+|---|---|
+| Node / Storage | `proxmox01` / `local` |
+| Schedule | `sun 03:00` |
+| Selection | Include selected VMs → `101 LINUX01` (template `9000` excluded: easily rebuilt) |
+| Mode / Compression | Snapshot / ZSTD |
+| Retention | Keep Last: 4 |
+| Enabled | Yes |
+
+**Manual test:** `vzdump-qemu-101-2026_12_03-21_52_40.vma.zst` — 3.07 GiB, task completed OK in about 18 seconds.
+
+**Restore test:** restored to a temporary VM `199`, task OK in about 8 seconds, without starting it. The VM was then removed; `qm list` and `lvs | grep 199` confirmed no leftovers (no orphan disks).
+
+> ⚠️ A restored VM is an exact copy: same IP in Cloud-Init, same `machine-id`, same host keys. Never power it on next to the original without changing its IP first. The restore proves the archive is readable; it does not prove the guest boots.
 
 ---
 
@@ -176,22 +197,18 @@ The empty `machine-id` gives every clone its own identity (important for DHCP an
 - [x] ISO repository ready (Ubuntu Server verified, VirtIO)
 - [x] Linux template created and tested via clone
 - [x] Laptop lid-switch handling configured
-- [ ] SSH from workstation to the Proxmox host documented/hardened *(pending)*
-- [ ] Clone `machine-id` verified different from the template *(pending verification)*
-- [ ] Backup job created and tested *(pending)*
-- [ ] Windows template created *(pending — needs Windows Server 2022 ISO)*
+- [x] Clone `machine-id` generated per clone (template left empty)
+- [x] Static IP and key-based SSH on `LINUX01`
+- [x] Backup job created, run manually and restore validated
+- [ ] SSH hardening on the Proxmox host (disable password auth) *(deferred)*
+- [ ] Off-disk backup target *(deferred)*
+- [ ] Windows template *(moved to Stage 02, needs Windows Server 2022 ISO)*
 
-## Planned: backup job / Backup planificado
+## Known limitations / Limitaciones conocidas
 
-| Field | Value |
-|---|---|
-| Schedule | `sun 03:00` |
-| Mode | Snapshot |
-| Compression | ZSTD |
-| Retention | Keep last 4 |
-| Storage | `local` (same disk) |
-
-> Risk: backups on the same NVMe protect against mistakes, not disk failure. Add an external target (USB/NAS/network share) later.
+- Backups live on the **same NVMe** as the VMs: they protect against mistakes and bad changes, not against disk failure. Add an external target (USB / NAS / network share) later.
+- Retention of 4 backups at about 3 GiB each uses roughly 12 GiB in `local`.
+- Cloud-Init option *Upgrade packages: Yes* makes every clone run `apt upgrade` on first boot (slower first boot).
 
 ---
 
@@ -204,6 +221,9 @@ The empty `machine-id` gives every clone its own identity (important for DHCP an
 - **Always verify ISO checksums** against the vendor's published list.
 - **Adapt the plan to the real network** and document the deviation.
 - Guest-agent changes require a full power cycle from the hypervisor.
+- **A restored VM duplicates identity and network.** Test restores isolated or with a different IP, and delete the test VM afterwards.
+- **A backup is only proven by a restore.** The job and one successful restore are documented as evidence.
+- Cloud-Init changes apply only after *Regenerate Image* plus a full stop/start; interface names may differ between template and clone (`ens18` vs `eth0`).
 
 ## Business Value / Valor de negocio
 
@@ -218,4 +238,4 @@ Reusable, standardized templates cut provisioning from hours to minutes, remove 
 
 ## Portfolio Evidence / Evidencia
 
-Place redacted screenshots in `portfolio/screenshots/`: Datacenter summary, repositories (enterprise disabled / no-subscription enabled), ISO images, template in the tree, `LINUX01` running with IP, backup job.
+Place redacted screenshots in `portfolio/screenshots/`: Datacenter summary, repositories (enterprise disabled / no-subscription enabled), ISO images, template in the tree, `LINUX01` Cloud-Init tab (IP and key, no password), backup job (General and Retention tabs), backup list showing the `.vma.zst`, and the successful *Restore* task.
