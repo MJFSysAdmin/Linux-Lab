@@ -31,7 +31,9 @@ docs/
     Stage-01-Proxmox.md          # main document (EN/ES)
     Troubleshooting-Log.md       # incidents and fixes
 scripts/
+  proxmox/pve-create-vm.sh         # interactive VM builder (flagship)
   proxmox/01-laptop-lid-ignore.sh
+  proxmox/README.md
   templates/prepare-linux-template.sh
 portfolio/screenshots/           # redact before committing
 ```
