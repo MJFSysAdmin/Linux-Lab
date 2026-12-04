@@ -13,7 +13,7 @@
 #
 set -Eeuo pipefail
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 PVE_HOST="${PVE_HOST:-192.168.0.50}"
 PVE_USER="${PVE_USER:-root}"
 LOG_FILE="${PVE_VM_LOG:-$HOME/pve-create-vm.log}"
@@ -168,7 +168,7 @@ mapfile -t STORAGES < <(pve "pvesm status --content images | awk 'NR>1{print \$1
 (( ${#STORAGES[@]} )) || die "No storage that accepts VM disks was found."
 
 mapfile -t ISOS < <(pve 'for s in $(pvesm status --content iso | awk "NR>1{print \$1}"); do pvesm list "$s" --content iso | awk "NR>1{print \$1}"; done')
-mapfile -t BRIDGES < <(pve "ip -o link show type bridge | awk -F': ' '{print \$2}' | cut -d@ -f1")
+mapfile -t BRIDGES < <(pve "ip -o link show type bridge | awk -F': ' '{print \$2}' | cut -d@ -f1 | grep -Ev '^(fwbr|fwpr|fwln|tap|veth)' || true")
 (( ${#BRIDGES[@]} )) || BRIDGES=(vmbr0)
 
 NODE_MEM_MB=$(pve "awk '/MemTotal/{print int(\$2/1024)}' /proc/meminfo" | tr -d '[:space:]' || true)
@@ -216,7 +216,9 @@ collect() {
   VM_BIOS=${sel%% *}
 
   echo; echo "${B}-- CPU and memory --${N}"
-  ask VM_CPU "CPU type" "${VM_CPU:-host}" '^[A-Za-z0-9_.-]+$' "Invalid CPU type."
+  local cpu_items=("host (best performance; ties the VM to this CPU)" "x86-64-v3 (portable, recent CPUs)" "x86-64-v2-AES (portable, wide compatibility)" "kvm64 (generic, legacy)")
+  choose sel "CPU type:" "$(idx_find "${VM_CPU:-host}" "${cpu_items[@]}")" "${cpu_items[@]}"
+  VM_CPU=${sel%% *}
   ask_int VM_CORES "Cores (1 socket)" "${VM_CORES:-$D_CORES}" 1 128
   ask_int VM_MEM "Memory in MiB" "${VM_MEM:-$D_MEM}" 512 1048576
 

@@ -40,7 +40,7 @@ Requirements: Bash 4+, SSH access to the node (the connection is opened once and
 | Linux server | `l26` | i440fx / SeaBIOS | 2 | 4096 MiB | 32 GiB | no (Cloud-Init yes) |
 | Custom | `l26` | i440fx / SeaBIOS | 2 | 2048 MiB | 32 GiB | no |
 
-3. Answers: ID, name, tags, OS type, machine, firmware, CPU, cores, memory, storage, disk size, bridge, VLAN, guest agent, TPM, Cloud-Init, installer ISO, VirtIO ISO, start after create.
+3. Answers: ID, name, tags, OS type, machine, firmware, CPU type (menu), cores, memory, storage, disk size, bridge, VLAN, guest agent, TPM, Cloud-Init, installer ISO, VirtIO ISO, start after create.
 4. Prints the **brief** and the exact `qm create` command.
 5. `y` creates, `r` re-enters values (previous answers become the defaults), anything else cancels.
 6. After creation it prints `qm config` as evidence, optionally starts the VM, and logs the command to `~/pve-create-vm.log`.
@@ -83,9 +83,14 @@ qm create 9001 \
 - Cloud-Init is added as a drive only; user, SSH key and IP are set in the VM's Cloud-Init tab.
 - Disk options are fixed (VirtIO SCSI single, discard, SSD emulation, iothread).
 
+### Changelog
+
+- **1.0.1** — CPU type is now a menu (typing `1` in a free-text field produced `--cpu 1`); helper bridges created by Proxmox for firewalled NICs (`fwbr*`, `fwpr*`, `fwln*`, `tap*`) are no longer offered as network bridges.
+- **1.0.0** — first version.
+
 ### Test status
 
-Tested with simulated `qm`, `pvesm`, `pvesh`, `ip` and `ssh` commands: input validation, injection attempt, ID already in use, re-enter, cancel, dry-run, real-run path and the SSH path. **Not yet run against a real Proxmox node:** use `--dry-run` first. If `qm` rejects an option, nothing else is changed; check `qm list` for a leftover and remove it with `qm destroy <id>`.
+Tested with simulated `qm`, `pvesm`, `pvesh`, `ip` and `ssh` commands: input validation, injection attempt, ID already in use, re-enter, cancel, dry-run, real-run path and the SSH path. **Dry-run validated against the real node** (connection, inventory, ISO detection); the actual `qm create` is the remaining step to confirm. Use `--dry-run` first. If `qm` rejects an option, nothing else is changed; check `qm list` for a leftover and remove it with `qm destroy <id>`.
 
 ---
 
