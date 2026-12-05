@@ -18,6 +18,13 @@ Evidencia para los documentos de cada etapa. Revisá cada imagen antes de public
 | `11-stage01-linux01-options-start-at-boot.png` | 01 · Day 6 | LINUX01 options: Start at boot = Yes, guest agent enabled |
 | `12-stage02-win2025-vm9001-summary-ip.png` | 02 | VM 9001 running; guest agent reports IP 192.168.0.52 |
 | `13-stage02-win2025-windows-update.png` | 02 | Windows Update on the template (2026-11 cumulative update) |
-| `14-stage02-win2025-dism-component-cleanup.png` | 02 | DISM component cleanup, image version 10.0.26100.33822 |
+| `14-stage02-win2025-dism-component-cleanup.png` | 02 | DISM component cleanup in progress (5.8%); superseded by 15 |
+| `15-stage02-win2025-dism-completed.png` | 02 | DISM completed successfully, image version 10.0.26100.33822 |
+| `16-stage02-win2025-rdp-enabled.png` | 02 | RDP session to the template VM after enabling Remote Desktop |
+| `17-stage02-template-9001-backup.png` | 02 | Backup `vzdump-qemu-9001` (vma.zst) of the generalized template; DC01 cloned and running |
+| `18-stage02-dc01-adds-install-progress.png` | 02 | RDP to DC01 (10.10.10.10): AD DS role installation at 24% |
 
-Captured but not included (redundant or contained an input mistake): SSH key edit dialog, a duplicate Backup General tab, a duplicate LINUX01 Cloud-Init view, and the Windows diagnostic-data setup screen.
+Notes / Notas:
+- Not included (redundant or contained input mistakes): SSH key edit dialog, a duplicate Backup General tab, a duplicate LINUX01 Cloud-Init view, the Windows diagnostic-data setup screen.
+- Not included on purpose: the `slmgr /dlv` window (shows the Installation ID and a partial product key). If you publish it, blur those lines first.
+- Captures 17 and 18 were cropped to remove browser chrome.
