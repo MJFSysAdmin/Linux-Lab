@@ -1,0 +1,13 @@
+[Unit]
+Description=NAT for the lab network 10.10.10.0/24
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'iptables -t nat -C POSTROUTING -s 10.10.10.0/24 -o vmbr0 -j MASQUERADE || iptables -t nat -A POSTROUTING -s 10.10.10.0/24 -o vmbr0 -j MASQUERADE'
+ExecStop=/bin/sh -c 'iptables -t nat -D POSTROUTING -s 10.10.10.0/24 -o vmbr0 -j MASQUERADE || true'
+
+[Install]
+WantedBy=multi-user.target

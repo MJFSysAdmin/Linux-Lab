@@ -97,3 +97,31 @@ Tested with simulated `qm`, `pvesm`, `pvesh`, `ip` and `ssh` commands: input val
 ## `01-laptop-lid-ignore.sh`
 
 Keeps a laptop-based Proxmox host running when the lid is closed. Run as root on the node.
+
+---
+
+## Host hardening files (installed on the node)
+
+| File | Install path | Purpose |
+|---|---|---|
+| `lab-nat.service` | `/etc/systemd/system/lab-nat.service` | NAT (`MASQUERADE`) for the isolated lab network `10.10.10.0/24` through `vmbr0` |
+| `99-lab-forward.conf` | `/etc/sysctl.d/99-lab-forward.conf` | Persistent IPv4 forwarding |
+| `acwatch.sh` | `/usr/local/sbin/acwatch.sh` | Logs AC loss every minute (cron) and shuts the node down cleanly at 20% battery |
+
+```bash
+install -m 644 lab-nat.service /etc/systemd/system/
+install -m 644 99-lab-forward.conf /etc/sysctl.d/
+install -m 755 acwatch.sh /usr/local/sbin/
+echo '* * * * * root /usr/local/sbin/acwatch.sh' > /etc/cron.d/lab-acwatch
+sysctl --system && systemctl daemon-reload && systemctl enable --now lab-nat.service
+```
+
+Why they exist: the first attempt put the NAT rules as `post-up` lines inside `/etc/network/interfaces`; after a reboot the `vmbr1` block had lost them (the file had been rewritten), so the isolated network stopped reaching the LAN. A systemd unit and a `sysctl.d` file do not depend on that file.
+
+`acwatch.sh` test without unplugging anything (logs the decision but does not shut down):
+
+```bash
+echo 0 > /tmp/fakeac
+DRY=1 LOW=100 AC_FILE=/tmp/fakeac /usr/local/sbin/acwatch.sh
+journalctl -t acwatch -n 3 --no-pager; rm /tmp/fakeac
+```
