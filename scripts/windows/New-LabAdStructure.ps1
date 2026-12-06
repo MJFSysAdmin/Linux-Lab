@@ -77,10 +77,20 @@ function Ensure-User {
         return
     }
     else {
-        New-ADUser -Name "$Given $Surname" -GivenName $Given -Surname $Surname `
-                   -SamAccountName $Sam -UserPrincipalName "$Sam@$($script:Dns)" `
-                   -Path $PathDN -Department $Department `
-                   -AccountPassword $script:Pw -Enabled $true -ChangePasswordAtLogon $false
+        try {
+            New-ADUser -Name "$Given $Surname" -GivenName $Given -Surname $Surname `
+                       -SamAccountName $Sam -UserPrincipalName "$Sam@$($script:Dns)" `
+                       -Path $PathDN -Department $Department `
+                       -AccountPassword $script:Pw -Enabled $true -ChangePasswordAtLogon $false
+        }
+        catch {
+            # When the password is rejected, New-ADUser can leave the account behind (disabled).
+            # It did not exist before this call, so it is safe to remove: otherwise a re-run would skip it.
+            if (Get-ADUser -Filter "SamAccountName -eq '$Sam'" -ErrorAction SilentlyContinue) {
+                Remove-ADUser -Identity $Sam -Confirm:$false
+            }
+            throw "Could not create $Sam (does the password satisfy the domain policy?): $($_.Exception.Message)"
+        }
         Write-Host "  + User created : $Sam"
     }
     $members = @(Get-ADGroupMember -Identity $Group | Select-Object -ExpandProperty SamAccountName)

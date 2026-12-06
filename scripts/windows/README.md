@@ -15,6 +15,7 @@ Corp
 
 - **Idempotent:** existing objects are skipped; safe to re-run.
 - **No secrets in the file:** the password for the test users is asked at run time (twice, hidden).
+- If the domain password policy rejects the password, `New-ADUser` may leave a disabled account behind. The script removes the account it just tried to create and stops with a clear message, so a re-run starts clean.
 - OUs are protected from accidental deletion. Test users are standard accounts with no admin rights.
 - Privileged accounts are **not** created here on purpose: create a separate named admin account by hand with its own password.
 
@@ -83,4 +84,11 @@ powershell -ExecutionPolicy Bypass -File C:\Lab\New-LabDhcp.ps1
 
 ### Test status
 
-Not run yet (static bracket check only). Start with `-DryRun` and take a Proxmox snapshot of DC01 first.
+Ran on DC01 on 2026-12-06: dry-run and real run. Role installed, server authorized in AD, scope `Lab-10.10.10` active with router, DNS and domain options. **No client has received a lease yet**: verify with a Windows 11 VM on `vmbr1` (`ipconfig /all`, and `Get-DhcpServerv4Lease -ScopeId 10.10.10.0` on DC01).
+
+The first dry-run output was garbled by PowerShell's progress bar; version 2 sets `$ProgressPreference = 'SilentlyContinue'`.
+
+### Optional follow-ups
+
+- Server Manager may show a notification asking to complete the DHCP configuration. The scope works without it. Creating the *DHCP Administrators* / *DHCP Users* groups (`Add-DhcpServerSecurityGroup`, then `Restart-Service dhcpserver`) is the usual way to close it; not verified here.
+- Design note: running DHCP on a domain controller is usually avoided in production. Accepted in this lab because there is a single server; document it as a conscious decision.
