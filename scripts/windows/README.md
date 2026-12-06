@@ -31,4 +31,56 @@ Parameters: `-Departments`, `-UsersPerDepartment` (default 2), `-TopOU` (default
 
 ### Test status
 
-Written without access to a PowerShell host: only a static bracket check was done. **Not yet run.** Always start with `-DryRun`, and take a Proxmox snapshot of DC01 first.
+Ran on DC01 on 2026-12-05: dry-run, real run (10 OUs, 4 groups, 8 users) and a second dry-run confirming idempotency (every object reported as existing). Always start with `-DryRun`, and take a Proxmox snapshot of DC01 first.
+
+---
+
+## `New-LabGpos.ps1`
+
+Creates the first GPOs and links them. Run **after** `New-LabAdStructure.ps1` (it needs those OUs).
+
+| GPO | Type | Linked to | Setting |
+|---|---|---|---|
+| `GPO-Workstations-Baseline` | Computer | `OU=Workstations` | Machine inactivity limit (screen lock), 900 s by default |
+| `GPO-Corp-LogonBanner` | Computer | `OU=Corp` (inherited by Workstations and Servers) | Legal notice shown before sign-in |
+| `GPO-Users-RestrictControlPanel` | User | `OU=HR`, `OU=Finance` | Prohibit access to Control Panel and PC settings |
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Lab\New-LabGpos.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File C:\Lab\New-LabGpos.ps1 -BackupPath C:\Lab\GPO-Backups
+```
+
+- Idempotent; `-DryRun` changes nothing; `-BackupPath` exports each GPO (can be committed, no secrets).
+- Settings are registry values written with `Set-GPRegistryValue`, so GPMC shows them under *Extra Registry Settings*, not as named policies. They also stay in the registry after the GPO is unlinked (they are not "policy" keys): remove them by hand if you undo the lab.
+- Domain controllers are not under `OU=Corp`, so none of these GPOs applies to DC01.
+
+### Test status
+
+Ran on DC01 on 2026-12-06 (dry-run and real run): 3 GPOs created, 4 links, backups exported. **Not yet verified on a client:** on a domain-joined Windows 11 machine run `gpupdate /force` and `gpresult /r`, then check the banner at the sign-in screen and the registry values.
+
+---
+
+## `New-LabDhcp.ps1`
+
+Installs the DHCP role on DC01, authorizes it in Active Directory and creates the scope for the isolated lab network.
+
+| Item | Value |
+|---|---|
+| Scope | `10.10.10.100` - `10.10.10.200`, mask `255.255.255.0`, lease 8 days |
+| Router | `10.10.10.1` (Proxmox, NAT through `vmbr0`) |
+| DNS | `10.10.10.10` (DC01) |
+| DNS domain | `corp.marcelolab.local` |
+| Static range | `.1` - `.99` (servers keep fixed IPs) |
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Lab\New-LabDhcp.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File C:\Lab\New-LabDhcp.ps1
+```
+
+- Idempotent; `-DryRun` changes nothing. It refuses to run if the computer does not own `10.10.10.10`.
+- **Why this is safe on a home network:** the DHCP server only exists on `vmbr1`, a Proxmox bridge with no physical port. DHCP broadcasts do not cross it, so the home router's DHCP is unaffected. Never bridge `vmbr1` to a physical NIC while this server is authorized.
+- Authorizing a DHCP server in AD needs Enterprise Admin rights (the default `Administrator` of the forest root has them).
+
+### Test status
+
+Not run yet (static bracket check only). Start with `-DryRun` and take a Proxmox snapshot of DC01 first.
