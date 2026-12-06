@@ -85,6 +85,7 @@ qm create 9001 \
 
 ### Changelog
 
+- **1.0.2** — the default installer ISO now follows the profile (*Windows Server* prefers an ISO named `server`, *Windows 11 client* one named `client`); before, both Windows profiles pre-selected the first Windows ISO, which was the Server one.
 - **1.0.1** — CPU type is now a menu (typing `1` in a free-text field produced `--cpu 1`); helper bridges created by Proxmox for firewalled NICs (`fwbr*`, `fwpr*`, `fwln*`, `tap*`) are no longer offered as network bridges.
 - **1.0.0** — first version.
 

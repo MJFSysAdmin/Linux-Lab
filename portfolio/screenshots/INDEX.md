@@ -23,8 +23,12 @@ Evidencia para los documentos de cada etapa. Revisá cada imagen antes de public
 | `16-stage02-win2025-rdp-enabled.png` | 02 | RDP session to the template VM after enabling Remote Desktop |
 | `17-stage02-template-9001-backup.png` | 02 | Backup `vzdump-qemu-9001` (vma.zst) of the generalized template; DC01 cloned and running |
 | `18-stage02-dc01-adds-install-progress.png` | 02 | RDP to DC01 (10.10.10.10): AD DS role installation at 24% |
+| `19-stage02-dc01-server-manager-all-servers.png` | 02 | Server Manager on DC01 (10.10.10.10): server online, recent events including DHCP-Server entries logged during the role install |
+| `20-stage02-dc01-dhcp-console-scope.png` | 02 | DHCP console: scope `[10.10.10.0] Lab-10.10.10` with address pool, leases, reservations, scope options |
+| `21-stage02-dc01-gpmc-gpo-list.png` | 02 | Group Policy Management: the three lab GPOs plus the two default ones, all enabled |
+| `22-stage02-dc01-aduc-structure-computer-in-default-container.png` | 02 | AD Users and Computers: `Corp` OU tree, and computer `MF00001` still in the default *Computers* container (GPOs linked to `Workstations` do not reach it) |
 
 Notes / Notas:
 - Not included (redundant or contained input mistakes): SSH key edit dialog, a duplicate Backup General tab, a duplicate LINUX01 Cloud-Init view, the Windows diagnostic-data setup screen.
 - Not included on purpose: the `slmgr /dlv` window (shows the Installation ID and a partial product key). If you publish it, blur those lines first.
-- Captures 17 and 18 were cropped to remove browser chrome.
+- Captures 17, 18 and 19 were cropped to remove browser chrome or a half-cut tab.

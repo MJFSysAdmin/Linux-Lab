@@ -13,7 +13,7 @@
 #
 set -Eeuo pipefail
 
-VERSION="1.0.1"
+VERSION="1.0.2"
 PVE_HOST="${PVE_HOST:-192.168.0.50}"
 PVE_USER="${PVE_USER:-root}"
 LOG_FILE="${PVE_VM_LOG:-$HOME/pve-create-vm.log}"
@@ -181,10 +181,10 @@ choose PROFILE "Select a profile (sets defaults, every value can be changed):" 1
   "Custom"
 
 case $CHOICE_IDX in
-  1) D_OS=win11 D_MACHINE=q35   D_BIOS=ovmf    D_CORES=4 D_MEM=6144 D_DISK=60 D_TPM=0 D_CI=0 D_NAME=tpl-win2025 D_TAGS="lab,windows" ;;
-  2) D_OS=win11 D_MACHINE=q35   D_BIOS=ovmf    D_CORES=4 D_MEM=8192 D_DISK=64 D_TPM=1 D_CI=0 D_NAME=tpl-win11   D_TAGS="lab,windows" ;;
-  3) D_OS=l26   D_MACHINE=i440fx D_BIOS=seabios D_CORES=2 D_MEM=4096 D_DISK=32 D_TPM=0 D_CI=1 D_NAME=tpl-linux   D_TAGS="lab,linux" ;;
-  *) D_OS=l26   D_MACHINE=i440fx D_BIOS=seabios D_CORES=2 D_MEM=2048 D_DISK=32 D_TPM=0 D_CI=0 D_NAME=vm01        D_TAGS="lab" ;;
+  1) D_OS=win11 D_MACHINE=q35   D_BIOS=ovmf    D_CORES=4 D_MEM=6144 D_DISK=60 D_TPM=0 D_CI=0 D_NAME=tpl-win2025 D_TAGS="lab,windows" D_ISOHINT=server ;;
+  2) D_OS=win11 D_MACHINE=q35   D_BIOS=ovmf    D_CORES=4 D_MEM=8192 D_DISK=64 D_TPM=1 D_CI=0 D_NAME=tpl-win11   D_TAGS="lab,windows" D_ISOHINT=client ;;
+  3) D_OS=l26   D_MACHINE=i440fx D_BIOS=seabios D_CORES=2 D_MEM=4096 D_DISK=32 D_TPM=0 D_CI=1 D_NAME=tpl-linux   D_TAGS="lab,linux" D_ISOHINT="" ;;
+  *) D_OS=l26   D_MACHINE=i440fx D_BIOS=seabios D_CORES=2 D_MEM=2048 D_DISK=32 D_TPM=0 D_CI=0 D_NAME=vm01        D_TAGS="lab" D_ISOHINT="" ;;
 esac
 
 # ---------- collect the answers (can be re-run; previous answers become defaults) ----------
@@ -245,19 +245,23 @@ collect() {
 
   echo; echo "${B}-- Boot media --${N}"
   local iso_items=("${ISOS[@]}" "(none)")
-  local iso_def=${#iso_items[@]} i=1 it
+  local iso_def=${#iso_items[@]} i=1 it first_win=0 found=0
   if [[ -n ${VM_ISO-} ]]; then
     iso_def=$(idx_find "$VM_ISO" "${iso_items[@]}")
   else
     for it in "${ISOS[@]}"; do
       local lc=${it,,}
       if [[ $VM_OS == win* ]]; then
-        if [[ $lc != *virtio* && $lc != *ubuntu* && $lc != *debian* ]]; then iso_def=$i; break; fi
+        if [[ $lc != *virtio* && $lc != *ubuntu* && $lc != *debian* ]]; then
+          if (( ! first_win )); then first_win=$i; fi
+          if [[ -n $D_ISOHINT && $lc == *"$D_ISOHINT"* ]]; then iso_def=$i; found=1; break; fi
+        fi
       elif [[ $lc == *ubuntu* || $lc == *debian* || $lc == *linux* ]]; then
         iso_def=$i; break
       fi
       i=$((i + 1))
     done
+    if [[ $VM_OS == win* ]] && (( ! found )) && (( first_win )); then iso_def=$first_win; fi
   fi
   choose VM_ISO "Installer ISO (attached as CD/DVD on ide2):" "$iso_def" "${iso_items[@]}"
   [[ $VM_ISO == "(none)" ]] && VM_ISO=''
