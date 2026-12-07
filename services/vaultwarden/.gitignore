@@ -1,0 +1,8 @@
+# secrets and runtime state: never commit
+.env
+data/
+caddy/
+backups/
+*.tar.gz
+*.crt
+*.key

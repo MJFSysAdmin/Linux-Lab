@@ -1,0 +1,6 @@
+# TLS from Caddy's own internal CA (no public domain needed).
+{$VAULT_HOST} {
+    tls internal
+    encode zstd gzip
+    reverse_proxy vaultwarden:80
+}

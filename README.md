@@ -34,7 +34,11 @@ scripts/
   proxmox/pve-create-vm.sh         # interactive VM builder (flagship)
   proxmox/01-laptop-lid-ignore.sh
   proxmox/README.md
+  windows/                         # AD structure, GPOs, DHCP (PowerShell)
+  linux/install-docker-ubuntu.sh   # Docker Engine from the official apt repo
   templates/prepare-linux-template.sh
+services/
+  vaultwarden/                     # password manager: Docker + Caddy + backup script
 portfolio/screenshots/           # redact before committing
 ```
 

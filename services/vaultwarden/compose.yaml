@@ -1,0 +1,35 @@
+# Vaultwarden (Bitwarden-compatible password manager) behind Caddy with an internal CA.
+# Only Caddy is published; Vaultwarden is reachable just through the compose network.
+name: vaultwarden
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:${VW_VERSION:?set VW_VERSION in .env}
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://${VAULT_HOST:?set VAULT_HOST in .env}"
+      SIGNUPS_ALLOWED: "${SIGNUPS_ALLOWED:-false}"
+      # ADMIN_TOKEN is deliberately NOT set: without it the /admin page is disabled.
+    volumes:
+      - ./data:/data
+    networks: [vault]
+
+  caddy:
+    image: caddy:2
+    container_name: vaultwarden-caddy
+    restart: unless-stopped
+    depends_on: [vaultwarden]
+    environment:
+      VAULT_HOST: "${VAULT_HOST:?set VAULT_HOST in .env}"
+    ports:
+      - "80:80"     # only redirects to HTTPS
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data       # contains the private key of the internal CA: keep it private
+      - ./caddy/config:/config
+    networks: [vault]
+
+networks:
+  vault: {}
