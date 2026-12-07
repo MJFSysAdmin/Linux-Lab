@@ -34,6 +34,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'   # progress bars repaint over the console text
 Import-Module ActiveDirectory
 
 $dnsRoot = (Get-ADDomain).DNSRoot

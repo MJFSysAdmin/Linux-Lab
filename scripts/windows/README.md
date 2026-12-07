@@ -57,7 +57,11 @@ powershell -ExecutionPolicy Bypass -File C:\Lab\New-LabGpos.ps1 -BackupPath C:\L
 
 ### Test status
 
-Ran on DC01 on 2026-12-06 (dry-run and real run): 3 GPOs created, 4 links, backups exported. **Not yet verified on a client:** on a domain-joined Windows 11 machine run `gpupdate /force` and `gpresult /r`, then check the banner at the sign-in screen and the registry values.
+Ran on DC01 on 2026-12-06 (dry-run and real run): 3 GPOs created, 4 links, backups exported.
+
+Verified on 2026-12-06 on a domain-joined physical laptop (Latitude 5420, computer account in `OU=Workstations`): `gpresult /r` lists `GPO-Workstations-Baseline`, `GPO-Corp-LogonBanner` and the Default Domain Policy, and the registry holds `InactivityTimeoutSecs = 900` and `legalnoticecaption = Authorized use only`. **Still to verify:** the banner at the sign-in screen, and the user policy (sign in as `hr.user1` and open Control Panel).
+
+Lesson: a computer that joins the domain lands in the default `Computers` container, which is not an OU and receives none of these links. Move it (`Move-ADObject`) or redirect new computers once with `redircmp "OU=Workstations,OU=Corp,DC=..."`.
 
 ---
 
@@ -84,11 +88,14 @@ powershell -ExecutionPolicy Bypass -File C:\Lab\New-LabDhcp.ps1
 
 ### Test status
 
-Ran on DC01 on 2026-12-06: dry-run and real run. Role installed, server authorized in AD, scope `Lab-10.10.10` active with router, DNS and domain options. **No client has received a lease yet**: verify with a Windows 11 VM on `vmbr1` (`ipconfig /all`, and `Get-DhcpServerv4Lease -ScopeId 10.10.10.0` on DC01).
+Ran on DC01 on 2026-12-06: dry-run and real run. Role installed, server authorized in AD, scope `Lab-10.10.10` active with router, DNS and domain options.
+
+Verified on 2026-12-07: a Windows 11 VM on `vmbr1` (MAC `BC:24:11:6C:9B:A1`) received `10.10.10.100` from the scope; `Get-DhcpServerv4Lease -ScopeId 10.10.10.0` lists it with an 8-day lease.
 
 The first dry-run output was garbled by PowerShell's progress bar; version 2 sets `$ProgressPreference = 'SilentlyContinue'`.
 
 ### Optional follow-ups
 
-- Server Manager may show a notification asking to complete the DHCP configuration. The scope works without it. Creating the *DHCP Administrators* / *DHCP Users* groups (`Add-DhcpServerSecurityGroup`, then `Restart-Service dhcpserver`) is the usual way to close it; not verified here.
+- Every service start logs two Error events, 1035 and 1036 ("unable to create or lookup the DHCP Users / DHCP Administrators local group"): the security groups were never created because the role was installed from PowerShell. Fix: `Add-DhcpServerSecurityGroup`, then `Restart-Service dhcpserver`, and check that the two events no longer appear. Event 10020 (dynamically assigned IPv6 address, DHCPv6 not used) is harmless here. Server Manager may also show a notification asking to complete the DHCP configuration; it is cosmetic.
+- DNS credentials for a DHCP server on a domain controller (event 1056): create a plain service account (`svc-dhcp`, no privileges) and run `Set-DhcpServerDnsCredential` with a credential built from a `SecureString`; `Get-Credential` returns null if its prompt is dismissed. Verified: after `Restart-Service dhcpserver` event 1056 stops appearing.
 - Design note: running DHCP on a domain controller is usually avoided in production. Accepted in this lab because there is a single server; document it as a conscious decision.
