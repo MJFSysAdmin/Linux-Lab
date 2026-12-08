@@ -10,3 +10,5 @@ id_ed25519.*
 *password*
 *secret*
 # Screenshots must be redacted before commit (see portfolio/screenshots/README.md)
+*.docx
+.~lock.*

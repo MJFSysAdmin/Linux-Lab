@@ -10,9 +10,9 @@
 
 ## 1. Executive Summary / Resumen Ejecutivo
 
-🇬🇧 This stage establishes the enterprise identity and internal network foundation for the lab. Active Directory Domain Services (AD DS), DNS, Group Policy Objects (GPO), and DHCP were deployed on `DC01` (Windows Server 2025 Evaluation) over an isolated internal virtual bridge (`vmbr1` · `10.10.10.0/24`) with NAT outbound access. Organizational Units (OUs), role-based security groups, baseline GPOs, privileged account separation (`marcef` vs. `adm-marcef`), and automated PowerShell provisioning scripts were implemented and verified end-to-end against both virtual (`WIN11-01`) and physical (`MF00001`) Windows 11 Enterprise clients.
+🇬🇧 This stage establishes the enterprise identity and internal network foundation for the lab. Active Directory Domain Services (AD DS), DNS, Group Policy Objects (GPO), and DHCP were deployed on `DC01` (Windows Server 2025 Evaluation) over an isolated internal virtual bridge (`vmbr1` · `10.10.10.0/24`) with NAT outbound access. Organizational Units (OUs), role-based security groups, baseline GPOs, privileged account separation (`marcef` vs. `adm-marcef`), and automated PowerShell provisioning scripts were implemented and verified end-to-end against both virtual (`WIN11-01`) and physical (`MF000001 & MF000002`) Windows 11 Enterprise clients.
 
-🇪🇸 Esta etapa establece la base de identidad corporativa y servicios de red interna del laboratorio. Se desplegaron Active Directory Domain Services (AD DS), DNS, Directivas de Grupo (GPO) y DHCP en `DC01` (Windows Server 2025 Evaluation) sobre un puente virtual interno aislado (`vmbr1` · `10.10.10.0/24`) con salida NAT. Se implementaron Unidades Organizativas (OUs), grupos de seguridad por departamento, GPOs base, separación de cuentas privilegiadas (`marcef` vs. `adm-marcef`) y scripts idempotentes en PowerShell, verificados de punta a punta en clientes Windows 11 Enterprise tanto virtuales (`WIN11-01`) como físicos (`MF00001`).
+🇪🇸 Esta etapa establece la base de identidad corporativa y servicios de red interna del laboratorio. Se desplegaron Active Directory Domain Services (AD DS), DNS, Directivas de Grupo (GPO) y DHCP en `DC01` (Windows Server 2025 Evaluation) sobre un puente virtual interno aislado (`vmbr1` · `10.10.10.0/24`) con salida NAT. Se implementaron Unidades Organizativas (OUs), grupos de seguridad por departamento, GPOs base, separación de cuentas privilegiadas (`marcef` vs. `adm-marcef`) y scripts idempotentes en PowerShell, verificados de punta a punta en clientes Windows 11 Enterprise tanto virtuales (`WIN11-01`) como físicos (`MF000001 & MF000002`).
 
 ---
 
@@ -24,7 +24,7 @@
 | **Domain Controller** | `DC01` (VM 110) | `10.10.10.10/24` (`vmbr1`) | Windows Server 2025 Eval · AD DS, DNS, DHCP (`Lab-10.10.10`) |
 | **Linux Services** | `LINUX01` (VM 101) | `192.168.0.51/24` (`vmbr0`) | Ubuntu 26.04.1 LTS · Docker Engine, Vaultwarden + Caddy TLS |
 | **Virtual Client** | `WIN11-01` (VM 100) | DHCP (`10.10.10.100–200`) | Windows 11 Enterprise Eval · Domain joined (`OU=Workstations`) |
-| **Physical Client** | `MF00001` (Latitude 5420) | Lab network | Windows 11 Enterprise Eval · Domain joined (`OU=Workstations`) |
+| **Physical Clients** | `MF000001` & `MF000002` (Latitude 5420) | Lab network | Windows 11 Enterprise Eval · Domain joined (`OU=Workstations`) |
 
 ### Key Architectural Decisions / Decisiones Clave de Diseño
 - **Isolated Lab Subnet (`vmbr1`):** DHCP runs exclusively on `vmbr1` (no physical NIC attached), preventing any DHCP conflict with the home/office LAN router while providing outbound internet access via `POSTROUTING MASQUERADE` on `proxmox01`.
@@ -55,7 +55,7 @@ All provisioning scripts were built to be **idempotent**, support `-DryRun`, and
 ## 4. Verification & Evidence / Verificación y Evidencia
 
 - **AD & SYSVOL Health:** `SysvolReady = 1`; `dcdiag /test:sysvolcheck /test:advertising /test:netlogons` passed; `dcdiag /q` returned clean output after initial DFSR convergence.
-- **GPO Application:** Confirmed via `gpresult /r` and registry inspection on `MF00001` and `WIN11-01` (`hr.user1` session confirmed Control Panel restriction).
+- **GPO Application:** Confirmed via `gpresult /r` and registry inspection on `MF000001 & MF000002` and `WIN11-01` (`hr.user1` session confirmed Control Panel restriction).
 - **DHCP End-to-End:** `WIN11-01` automatically leased `10.10.10.100` (`Get-DhcpServerv4Lease -ScopeId 10.10.10.0`) and registered in domain DNS.
 - **Credential Management:** Vaultwarden (`1.37.5`) deployed on `LINUX01` behind Caddy internal TLS (`https://vault.corp.marcelolab.local`) with TOTP 2FA enabled, registration disabled (`SIGNUPS_ALLOWED=false`), and automated daily SQLite backups (`integrity: ok`) synced off-host.
 
