@@ -17,7 +17,7 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 01 | Proxmox foundation (Linux scope) | ✅ Complete — Windows template moved to Stage 02 |
 | 02 | Identity (AD, DNS, DHCP, GPO) | ✅ Complete |
 | 03 | Endpoint management | ✅ Complete — `MF000001` & `MF000002` WinRM & GPO verified |
-| 04 | Monitoring | ⚪ Planned |
+| 04 | Monitoring | 🔄 In Progress — scope and target inventory defined |
 | 05 | Security / vulnerability management | ⚪ Planned |
 | 06 | Automation | ⚪ Planned |
 | 07 | Portfolio | ⚪ Planned |
