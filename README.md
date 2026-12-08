@@ -17,8 +17,8 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 01 | Proxmox foundation (Linux scope) | ✅ Complete — Windows template moved to Stage 02 |
 | 02 | Identity (AD, DNS, DHCP, GPO) | ✅ Complete |
 | 03 | Endpoint management | ✅ Complete — `MF000001` & `MF000002` WinRM & GPO verified |
-| 04 | Monitoring | 🔄 In Progress — Zabbix architecture (`MON01` @ `10.10.10.20`) defined |
-| 05 | Security / vulnerability management | ⚪ Planned |
+| 04 | Monitoring | ✅ Complete — Zabbix 7.0.32 (`MON01`), WinRM agents & multi-subnet auto-discovery |
+| 05 | Security / vulnerability management | 🔄 In Progress — `SEC01` (OpenVAS / Greenbone) provisioning |
 | 06 | Automation | ⚪ Planned |
 | 07 | Portfolio | ⚪ Planned |
 
