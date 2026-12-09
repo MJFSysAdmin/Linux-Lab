@@ -1,6 +1,6 @@
 # Apéndice: Lab Plus — Roadmap de Expansión de Ciberseguridad y SOC (Open Source vs. Commercial)
 
-Este apéndice consolida las principales herramientas **Free / Open Source** equivalentes a plataformas comerciales de seguridad empresarial y operaciones SOC, definiendo cómo escalar el entorno **`corp.marcelolab.local`** sobre **`proxmox01`** (`192.168.0.50`) a partir de la base actual de monitoreo con **Zabbix (`MON01`)** y gestión de vulnerabilidades con **OpenVAS (`SEC01`)**[cite: 13, 14].
+Este apéndice consolida las principales herramientas **Free / Open Source** equivalentes a plataformas comerciales de seguridad empresarial y operaciones SOC, definiendo cómo escalar el entorno **`corp.marcelolab.local`** sobre **`proxmox01`** (`192.168.0.50`) a partir de la base actual de monitoreo con **Zabbix (`MON01`)** y gestión de vulnerabilidades con **OpenVAS (`SEC01`)**.
 
 ---
 
@@ -8,21 +8,21 @@ Este apéndice consolida las principales herramientas **Free / Open Source** equ
 
 | Dominio | Soluciones Comerciales | Alternativas Open Source / Free | Rol Técnico Principal |
 | :--- | :--- | :--- | :--- |
-| **SIEM & Log Management** | Microsoft Sentinel, Splunk | **Elastic Security, Wazuh, Graylog** | Recolección, normalización y correlación centralizada de logs y eventos de seguridad[cite: 13, 14]. |
-| **EDR** | SentinelOne | **OpenEDR** | Telemetría de procesos, detección por comportamiento y respuesta en endpoints[cite: 13]. |
-| **Firewall Perimetral** | Check Point | **pfSense** | Filtrado de tráfico, segmentación VLAN, VPN IPsec/WireGuard e IDS/IPS[cite: 13]. |
-| **Identity & SSO** | Okta | **Keycloak** | Proveedor de identidad (IdP), Single Sign-On (OIDC/SAML) y federación con Active Directory[cite: 13]. |
-| **Secrets & PAM** | CyberArk | **HashiCorp Vault** | Gestión dinámica de secretos, rotación de credenciales y cifrado como servicio[cite: 13]. |
-| **Container Security** | Snyk | **Aqua Trivy** | Escaneo de vulnerabilidades (CVE) y malas configuraciones en imágenes y contenedores[cite: 13]. |
-| **Web App Testing (DAST)** | Burp Suite Professional | **OWASP ZAP** | Proxy de intercepción y análisis dinámico de seguridad en aplicaciones web[cite: 13]. |
-| **Reverse Engineering** | IDA Pro | **Ghidra** | Desensamblado, decompilación y análisis estático profundo de binarios[cite: 13]. |
-| **Threat & Sandbox Analysis** | Joe Security, CrowdStrike | **VirusTotal, ANY.RUN** | Análisis dinámico en sandbox y reputación de archivos sospechosos, URLs, IPs y dominios[cite: 14]. |
-| **Digital Forensics** | Magnet AXIOM | **Autopsy** | Análisis forense de imágenes de disco, recuperación de artefactos y líneas de tiempo[cite: 13]. |
-| **Threat Intelligence (TIP)** | Palo Alto Networks, CrowdStrike | **MISP, OpenCTI** | Ingesta, correlación y compartición de indicadores de compromiso (IoCs) y feeds de amenazas[cite: 14]. |
-| **SOAR (Automation & Orchestration)** | Cortex XSOAR, Splunk SOAR | **Shuffle, n8n** | Automatización de playbooks de respuesta y orquestación entre herramientas de seguridad[cite: 14]. |
-| **Incident & Case Management** | ServiceNow, Jira | **TheHive, Zammad** | Gestión estructurada de alertas, investigación de casos y seguimiento de incidentes[cite: 14]. |
-| **Metrics, Alerting & Dashboards** | PagerDuty, Slack | **Prometheus, Grafana** | Visualización de métricas operativas/SOC y enrutamiento de alertas multicanal[cite: 14]. |
-| **LLM & AI Agents Integration** | ChatGPT, Gemini | **Llama 3 (vía Ollama), OpenAI (vía API)** | Asistentes locales o por API para triaje de alertas, resumen de reportes y soporte a decisiones[cite: 14]. |
+| **SIEM & Log Management** | Microsoft Sentinel, Splunk | **Elastic Security, Wazuh, Graylog** | Recolección, normalización y correlación centralizada de logs y eventos de seguridad. |
+| **EDR** | SentinelOne | **OpenEDR** | Telemetría de procesos, detección por comportamiento y respuesta en endpoints. |
+| **Firewall Perimetral** | Check Point | **pfSense** | Filtrado de tráfico, segmentación VLAN, VPN IPsec/WireGuard e IDS/IPS. |
+| **Identity & SSO** | Okta | **Keycloak** | Proveedor de identidad (IdP), Single Sign-On (OIDC/SAML) y federación con Active Directory. |
+| **Secrets & PAM** | CyberArk | **HashiCorp Vault** | Gestión dinámica de secretos, rotación de credenciales y cifrado como servicio. |
+| **Container Security** | Snyk | **Aqua Trivy** | Escaneo de vulnerabilidades (CVE) y malas configuraciones en imágenes y contenedores. |
+| **Web App Testing (DAST)** | Burp Suite Professional | **OWASP ZAP** | Proxy de intercepción y análisis dinámico de seguridad en aplicaciones web. |
+| **Reverse Engineering** | IDA Pro | **Ghidra** | Desensamblado, decompilación y análisis estático profundo de binarios. |
+| **Threat & Sandbox Analysis** | Joe Security, CrowdStrike | **VirusTotal, ANY.RUN** | Análisis dinámico en sandbox y reputación de archivos sospechosos, URLs, IPs y dominios. |
+| **Digital Forensics** | Magnet AXIOM | **Autopsy** | Análisis forense de imágenes de disco, recuperación de artefactos y líneas de tiempo. |
+| **Threat Intelligence (TIP)** | Palo Alto Networks, CrowdStrike | **MISP, OpenCTI** | Ingesta, correlación y compartición de indicadores de compromiso (IoCs) y feeds de amenazas. |
+| **SOAR (Automation & Orchestration)** | Cortex XSOAR, Splunk SOAR | **Shuffle, n8n** | Automatización de playbooks de respuesta y orquestación entre herramientas de seguridad. |
+| **Incident & Case Management** | ServiceNow, Jira | **TheHive, Zammad** | Gestión estructurada de alertas, investigación de casos y seguimiento de incidentes. |
+| **Metrics, Alerting & Dashboards** | PagerDuty, Slack | **Prometheus, Grafana** | Visualización de métricas operativas/SOC y enrutamiento de alertas multicanal. |
+| **LLM & AI Agents Integration** | ChatGPT, Gemini | **Llama 3 (vía Ollama), OpenAI (vía API)** | Asistentes locales o por API para triaje de alertas, resumen de reportes y soporte a decisiones. |
 
 ---
 
