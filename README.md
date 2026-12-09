@@ -18,7 +18,8 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 02 | Identity (AD, DNS, DHCP, GPO) | ✅ Complete |
 | 03 | Endpoint management | ✅ Complete — `MF000001` & `MF000002` WinRM & GPO verified |
 | 04 | Monitoring | ✅ Complete — Zabbix 7.0.32 (`MON01`), WinRM agents & multi-subnet auto-discovery |
-| 05 | Security / vulnerability management | 🔄 In Progress — `SEC01` (OpenVAS / Greenbone) provisioning |
+| 05 | Security / vulnerability management | ✅ Complete — `SEC01` OpenVAS (0 Critical/High), TLS 1.2+, HTTPS & RPC hardening |
+| Plus | **Lab Plus — Open Source SOC Expansion** | ⚪ Planned — pfSense, Wazuh SIEM/EDR, Keycloak, Vault, SOAR & Local AI ([Roadmap](docs/appendix-lab-plus.md)) |
 | 06 | Automation | ⚪ Planned |
 | 07 | Portfolio | ⚪ Planned |
 
@@ -47,3 +48,11 @@ portfolio/screenshots/           # redact before committing
 - No passwords, private keys or tokens are stored in this repo.
 - Only the **public** SSH key is ever shared; the private key stays on the admin workstation.
 - Screenshots must be reviewed for credentials and Cloud-Init fields before committing.
+
+## Phase 01 Closing Summary / Cierre de Etapa 01
+
+* **Full Closing Report & Architecture:** [docs/lab-phase-01-closing.md](docs/lab-phase-01-closing.md)
+* **Stage 04/05 Hardening & Verification Log:** [docs/04-Monitoring-And-Hardening/stage-04-closing-summary.md](docs/04-Monitoring-And-Hardening/stage-04-closing-summary.md)
+* **Lab Plus SOC Roadmap:** [docs/appendix-lab-plus.md](docs/appendix-lab-plus.md)
+
+![Enterprise Homelab Architecture — Phase 1](docs/assets/enterprise-homelab-phase1-linkedin.jpg)
