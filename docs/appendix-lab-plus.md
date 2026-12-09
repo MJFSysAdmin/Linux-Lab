@@ -1,0 +1,57 @@
+# Apéndice: Lab Plus — Roadmap de Expansión de Ciberseguridad y SOC (Open Source vs. Commercial)
+
+Este apéndice consolida las principales herramientas **Free / Open Source** equivalentes a plataformas comerciales de seguridad empresarial y operaciones SOC, definiendo cómo escalar el entorno **`corp.marcelolab.local`** sobre **`proxmox01`** (`192.168.0.50`) a partir de la base actual de monitoreo con **Zabbix (`MON01`)** y gestión de vulnerabilidades con **OpenVAS (`SEC01`)**[cite: 13, 14].
+
+---
+
+## 1. Matriz Consolidada: Herramientas Comerciales vs. Alternativas Open Source / Free
+
+| Dominio | Soluciones Comerciales | Alternativas Open Source / Free | Rol Técnico Principal |
+| :--- | :--- | :--- | :--- |
+| **SIEM & Log Management** | Microsoft Sentinel, Splunk | **Elastic Security, Wazuh, Graylog** | Recolección, normalización y correlación centralizada de logs y eventos de seguridad[cite: 13, 14]. |
+| **EDR** | SentinelOne | **OpenEDR** | Telemetría de procesos, detección por comportamiento y respuesta en endpoints[cite: 13]. |
+| **Firewall Perimetral** | Check Point | **pfSense** | Filtrado de tráfico, segmentación VLAN, VPN IPsec/WireGuard e IDS/IPS[cite: 13]. |
+| **Identity & SSO** | Okta | **Keycloak** | Proveedor de identidad (IdP), Single Sign-On (OIDC/SAML) y federación con Active Directory[cite: 13]. |
+| **Secrets & PAM** | CyberArk | **HashiCorp Vault** | Gestión dinámica de secretos, rotación de credenciales y cifrado como servicio[cite: 13]. |
+| **Container Security** | Snyk | **Aqua Trivy** | Escaneo de vulnerabilidades (CVE) y malas configuraciones en imágenes y contenedores[cite: 13]. |
+| **Web App Testing (DAST)** | Burp Suite Professional | **OWASP ZAP** | Proxy de intercepción y análisis dinámico de seguridad en aplicaciones web[cite: 13]. |
+| **Reverse Engineering** | IDA Pro | **Ghidra** | Desensamblado, decompilación y análisis estático profundo de binarios[cite: 13]. |
+| **Threat & Sandbox Analysis** | Joe Security, CrowdStrike | **VirusTotal, ANY.RUN** | Análisis dinámico en sandbox y reputación de archivos sospechosos, URLs, IPs y dominios[cite: 14]. |
+| **Digital Forensics** | Magnet AXIOM | **Autopsy** | Análisis forense de imágenes de disco, recuperación de artefactos y líneas de tiempo[cite: 13]. |
+| **Threat Intelligence (TIP)** | Palo Alto Networks, CrowdStrike | **MISP, OpenCTI** | Ingesta, correlación y compartición de indicadores de compromiso (IoCs) y feeds de amenazas[cite: 14]. |
+| **SOAR (Automation & Orchestration)** | Cortex XSOAR, Splunk SOAR | **Shuffle, n8n** | Automatización de playbooks de respuesta y orquestación entre herramientas de seguridad[cite: 14]. |
+| **Incident & Case Management** | ServiceNow, Jira | **TheHive, Zammad** | Gestión estructurada de alertas, investigación de casos y seguimiento de incidentes[cite: 14]. |
+| **Metrics, Alerting & Dashboards** | PagerDuty, Slack | **Prometheus, Grafana** | Visualización de métricas operativas/SOC y enrutamiento de alertas multicanal[cite: 14]. |
+| **LLM & AI Agents Integration** | ChatGPT, Gemini | **Llama 3 (vía Ollama), OpenAI (vía API)** | Asistentes locales o por API para triaje de alertas, resumen de reportes y soporte a decisiones[cite: 14]. |
+
+---
+
+## 2. Propuesta de Integración Escalonada en `corp.marcelolab.local`
+
+Para optimizar el consumo de RAM y CPU en **`proxmox01`**, la expansión del laboratorio se organiza en cuatro fases progresivas:
+
+### Fase A — Perímetro y Detección Centralizada (SIEM + EDR)
+1. **Firewall Perimetral (`pfSense`):**
+   * **Despliegue:** VM dedicada en `proxmox01` entre la red externa (`192.168.0.0/24`) y el segmento interno (`10.10.10.0/24`).
+   * **Función:** Control estricto de tráfico inter-VLAN, inspección Suricata y exportación de logs por Syslog.
+2. **SIEM (`Wazuh` o `Elastic Security`) + EDR (`OpenEDR`):**
+   * **Despliegue:** Nodo dedicado `SIEM01` (`10.10.10.30`), integrando agentes en `DC01`, `MON01`, `SEC01`, `MF000001` y `MF000002`.
+   * **Función:** Complementa las métricas de disponibilidad de **Zabbix** y los escaneos periódicos de **OpenVAS** con detección de intrusiones en tiempo real e integridad de archivos (FIM).
+
+### Fase B — Respuesta a Incidentes y Automatización SOC (SOAR + TIP)
+3. **Gestión de Casos (`TheHive`) + Threat Intelligence (`MISP` / `OpenCTI`):**
+   * **Integración:** Enriquecimiento automático de alertas del SIEM con feeds de IoCs y apertura de casos investigables desde un único panel.
+4. **Orquestación (`Shuffle` / `n8n`) + Dashboards (`Grafana`):**
+   * **Integración:** Playbooks automatizados para consultar reputación en **VirusTotal**, bloquear IPs maliciosas en `pfSense`, notificar incidentes y unificar métricas de Zabbix y el SIEM en **Grafana**.
+
+### Fase C — Identidad, Secretos y DevSecOps
+5. **Identity & SSO (`Keycloak`):**
+   * **Integración:** Federación LDAP/Kerberos contra **`DC01` (`corp.marcelolab.local`)** para habilitar autenticación única (OIDC/SAML) y MFA en Proxmox, Zabbix, OpenVAS y Vaultwarden.
+6. **Secrets & PAM (`HashiCorp Vault`) + Container Security (`Aqua Trivy`):**
+   * **Integración:** Rotación automatizada de credenciales/tokens junto a **Vaultwarden** y auditoría de imágenes Docker/LXC desde `SEC01` o `marce-Latitude-5440`.
+
+### Fase D — Sandboxes de Análisis e IA Local
+7. **Estación de Análisis Aislada (`OWASP ZAP`, `Ghidra`, `Autopsy`, `ANY.RUN`):**
+   * **Despliegue:** VM dedicada sin rutas hacia `DC01` para pruebas DAST, análisis forense y revisión controlada de muestras.
+8. **Soporte con IA Local (`Llama 3` vía `Ollama`):**
+   * **Integración:** Despliegue local conectado mediante **n8n** o **Shuffle** para resumir hallazgos de **OpenVAS** y eventos críticos del SIEM sin exponer datos internos del laboratorio.
