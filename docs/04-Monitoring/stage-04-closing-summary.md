@@ -25,4 +25,4 @@
 
 ## Portfolio Evidence / Evidencia de Portfolio
 - `docs/04-Monitoring/stage-04-discovery-and-agents.md`
-- `portfolio/screenshots/stage-04-zabbix-discovery.jpg`
+- `assets/01-stage04-zabbix-discovery.jpg`
