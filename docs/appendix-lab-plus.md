@@ -68,3 +68,26 @@ Integración de gestión de servicios IT (ITSM) articulada con **Zabbix (`MON01`
 | **Knowledge Management** | Confluence | **BookStack** | Base de conocimiento interna para runbooks operativos, arquitectura y procedimientos de contingencia. |
 | **On-Call & Escalation** | PagerDuty | **GoAlert** | Guardias y escalamiento automático de alertas críticas provenientes de **Zabbix** y **Wazuh SIEM**. |
 | **Status Pages & TLS Check** | Atlassian Statuspage | **Uptime Kuma** | Monitoreo liviano de disponibilidad de servicios y alerta temprana de expiración de certificados X.509 internos. |
+
+---
+
+## Módulo Complementario: ITSM, CMDB & Service Operations (Sin Redundancias)
+
+Integración de gestión de servicios IT (ITSM) articulada con **Zabbix (`MON01`)**, **Active Directory (`DC01`)** y el stack **SOC/SOAR** (descartando herramientas ya cubiertas como monitoreo base o motores de automatización duplicados):
+
+| Dominio | Referencia Comercial | Solución Open Source (`Lab Plus`) | Integración en `corp.marcelolab.local` |
+| :--- | :--- | :--- | :--- |
+| **ITSM Suite, CMDB & IT Assets** | ServiceNow / BMC Helix / Asset Panda | **GLPI** (+ GLPI Agent) | Gestión de Incidentes, Problemas, Cambios, SLAs e inventario CMDB desplegado por GPO en endpoints Windows 11, con creación automática de tickets desde **Zabbix (`MON01`)**. |
+| **Knowledge Management** | Confluence | **BookStack** | Base de conocimiento interna para runbooks operativos, arquitectura y procedimientos de contingencia. |
+| **On-Call & Escalation** | PagerDuty | **GoAlert** | Guardias y escalamiento automático de alertas críticas provenientes de **Zabbix** y **Wazuh SIEM**. |
+| **Status Pages & TLS Check** | Atlassian Statuspage | **Uptime Kuma** | Monitoreo liviano de disponibilidad de servicios y alerta temprana de expiración de certificados X.509 internos. |
+
+---
+
+## Plan de Ejecución por Stages (`Lab Plus`)
+
+1. **`docs/plus-01-network-segmentation/`**: Segmentación de red con **pfSense** (`FW01`) y aislamiento por VLANs en `proxmox01`.
+2. **`docs/plus-02-iam-and-secrets/`**: Identidad centralizada SSO con **Keycloak** y gestión de secretos/PKI con **HashiCorp Vault** (`IAM01`).
+3. **`docs/plus-03-siem-edr/`**: Despliegue de **Wazuh SIEM/EDR** (`SIEM01`), Sysmon en endpoints y *authenticated scans* en OpenVAS (`SEC01`).
+4. **`docs/plus-04-itsm-and-ops/`**: Operaciones IT con **GLPI**, **BookStack**, **GoAlert** y **Uptime Kuma** (`ITSM01`) integrados a Zabbix (`MON01`).
+5. **`docs/plus-05-soar-tip-ai/`**: Automatización SOC con **Shuffle**, **TheHive**, **MISP** y **Ollama (Llama 3)** (`SOAR01`).
