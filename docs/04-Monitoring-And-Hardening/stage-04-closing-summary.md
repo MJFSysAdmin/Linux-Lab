@@ -48,3 +48,12 @@ Se ejecutó la tarea **`Full Lab Scan (7 Hosts) - Marcelo Lab`** en OpenVAS (v28
 * **Validación negativa de protocolos obsoletos (más allá de `curl -k`):**
   * **Control de configuración:** Verificación remota por PowerShell (`Invoke-Command`) de claves `Enabled = 0` en `SCHANNEL\Protocols\TLS 1.0` y `TLS 1.1` en `DC01`, `MF000001` y `MF000002`, y directiva `SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1` en Apache (`MON01`).
   * **Prueba de rechazo de handshake:** Validación explícita desde consola mediante `openssl s_client -connect <IP>:<PUERTO> -tls1_1` (rechazo por `protocol version`) y `curl --tlsv1.2 --tls-max 1.2 -Iks https://10.10.10.20/zabbix/`, confirmada luego por la desaparición de los NVTs de TLS deprecado en OpenVAS.
+
+### Criterios de Auditoría y Verificación Empírica de Handshake TLS
+* **Alcance del escaneo OpenVAS (`SEC01`):** Las ejecuciones de la Fase 01 corresponden a auditorías **de red sin credenciales (*unauthenticated scans*)**, orientadas a evaluar la superficie de exposición lateral y la negociación criptográfica visible en la LAN (`3389/tcp`, `80/tcp`, `443/tcp`, `135/tcp`). La incorporación de *authenticated scans* (SSH y WinRM/SMB con cuentas de solo lectura) queda planificada dentro de **Lab Plus**.
+* **Validación negativa de protocolos obsoletos (más allá de `curl -k`):**
+  * **Control de configuración:** Verificación remota por PowerShell (`Invoke-Command`) de claves `Enabled = 0` en `SCHANNEL\Protocols\TLS 1.0` y `TLS 1.1` en `DC01`, `MF000001` y `MF000002`, y directiva `SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1` en Apache (`MON01`).
+  * **Prueba de rechazo de handshake en red:** Forzando el envío del *ClientHello* en TLS 1.1 desde OpenSSL (`-tls1_1 -cipher DEFAULT@SECLEVEL=0` para evitar el bloqueo local `SECLEVEL=2` del cliente):
+    * `MON01` (`10.10.10.20:443`): responde con `tlsv1 alert protocol version` (`SSL alert number 70`, `Cipher: 0000`).
+    * `DC01` (`10.10.10.10:3389`): corta la negociación inmediatamente (`write:errno=104`, `Cipher: 0000`).
+    * Negociación estricta con TLS 1.2 (`curl --tlsv1.2 --tls-max 1.2 -Iks https://10.10.10.20/zabbix/`): responde `HTTP/1.1 200 OK`.
