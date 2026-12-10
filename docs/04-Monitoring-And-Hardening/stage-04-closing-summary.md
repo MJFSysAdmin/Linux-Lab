@@ -42,3 +42,9 @@ Se ejecutó la tarea **`Full Lab Scan (7 Hosts) - Marcelo Lab`** en OpenVAS (v28
 
 ## 3. Documentación Complementaria
 * **`docs/appendix-lab-plus.md`:** Matriz consolidada sin duplicados de 15 dominios de herramientas de ciberseguridad y operaciones SOC (SIEM, EDR, SOAR, TIP, IAM, Secrets, DAST, Forensics, AI Agents) mapeando soluciones comerciales frente a alternativas Open Source / Free para futuras fases del laboratorio.
+
+### Criterios de Auditoría y Verificación de Handshake TLS
+* **Alcance del escaneo OpenVAS (`SEC01`):** Las ejecuciones de la Fase 01 corresponden a auditorías **de red sin credenciales (*unauthenticated scans*)**, orientadas a evaluar la exposición lateral y la negociación criptográfica visible en la LAN (`3389/tcp`, `80/tcp`, `443/tcp`, `135/tcp`). La incorporación de *authenticated scans* (SSH y WinRM/SMB con cuentas de solo lectura) queda planificada dentro de **Lab Plus**.
+* **Validación negativa de protocolos obsoletos (más allá de `curl -k`):**
+  * **Control de configuración:** Verificación remota por PowerShell (`Invoke-Command`) de claves `Enabled = 0` en `SCHANNEL\Protocols\TLS 1.0` y `TLS 1.1` en `DC01`, `MF000001` y `MF000002`, y directiva `SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1` en Apache (`MON01`).
+  * **Prueba de rechazo de handshake:** Validación explícita desde consola mediante `openssl s_client -connect <IP>:<PUERTO> -tls1_1` (rechazo por `protocol version`) y `curl --tlsv1.2 --tls-max 1.2 -Iks https://10.10.10.20/zabbix/`, confirmada luego por la desaparición de los NVTs de TLS deprecado en OpenVAS.
