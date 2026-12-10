@@ -55,3 +55,16 @@ Para optimizar el consumo de RAM y CPU en **`proxmox01`**, la expansión del lab
    * **Despliegue:** VM dedicada sin rutas hacia `DC01` para pruebas DAST, análisis forense y revisión controlada de muestras.
 8. **Soporte con IA Local (`Llama 3` vía `Ollama`):**
    * **Integración:** Despliegue local conectado mediante **n8n** o **Shuffle** para resumir hallazgos de **OpenVAS** y eventos críticos del SIEM sin exponer datos internos del laboratorio.
+
+---
+
+## Módulo Complementario: ITSM, CMDB & Service Operations (Sin Redundancias)
+
+Integración de gestión de servicios IT (ITSM) articulada con **Zabbix (`MON01`)**, **Active Directory (`DC01`)** y el stack **SOC/SOAR** (descartando herramientas ya cubiertas como monitoreo base o motores de automatización duplicados):
+
+| Dominio | Referencia Comercial | Solución Open Source (`Lab Plus`) | Integración en `corp.marcelolab.local` |
+| :--- | :--- | :--- | :--- |
+| **ITSM Suite, CMDB & IT Assets** | ServiceNow / BMC Helix / Asset Panda | **GLPI** (+ GLPI Agent) | Gestión de Incidentes, Problemas, Cambios, SLAs e inventario CMDB desplegado por GPO en endpoints Windows 11, con creación automática de tickets desde **Zabbix (`MON01`)**. |
+| **Knowledge Management** | Confluence | **BookStack** | Base de conocimiento interna para runbooks operativos, arquitectura y procedimientos de contingencia. |
+| **On-Call & Escalation** | PagerDuty | **GoAlert** | Guardias y escalamiento automático de alertas críticas provenientes de **Zabbix** y **Wazuh SIEM**. |
+| **Status Pages & TLS Check** | Atlassian Statuspage | **Uptime Kuma** | Monitoreo liviano de disponibilidad de servicios y alerta temprana de expiración de certificados X.509 internos. |
