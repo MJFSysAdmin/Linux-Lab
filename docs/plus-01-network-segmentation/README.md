@@ -56,3 +56,12 @@ Migración del enrutamiento plano basado en `proxmox01` hacia un firewall perime
 * assets/03-pfsense-dashboard-interfaces.png — Estado operativo (UP) de todas las interfaces.
 * assets/04-pfsense-intervlan-rules.png — Reglas de segmentacion y aislamiento inter-VLAN.
 * assets/05-pfsense-Dashboard.png — Vista general del Dashboard de FW01 tras el cutover.
+
+---
+
+## 6. Probe de Inspeccion Web (Stateful NAT y Filtrado)
+
+* **Traduccion NAT Saliente (HTTPS 443):** Sesiones `10.10.10.10:52940 -> 172.172.255.216:443` y `10.10.10.100:59618 -> 172.172.255.218:443` traducidas a `192.168.0.147` en estado `ESTABLISHED:ESTABLISHED`.
+* **Gestion Web Autorizada:** Sesion `192.168.0.33:39712 -> 192.168.0.147:443` permitida en `WAN` (`ESTABLISHED:ESTABLISHED`).
+* **Filtrado Perimetral:** Descarte automatico de trafico no solicitado mediante `Default deny rule IPv4 (1000000103)` y `Default deny rule IPv6 (1000000105)`.
+* `assets/06-pfsense-state-table-web.png` — Tabla de estados activos HTTPS (`ESTABLISHED`) y traduccion NAT en `FW01`.
