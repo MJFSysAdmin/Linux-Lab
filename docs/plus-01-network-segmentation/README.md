@@ -65,3 +65,11 @@ Migración del enrutamiento plano basado en `proxmox01` hacia un firewall perime
 * **Gestion Web Autorizada:** Sesion `192.168.0.33:39712 -> 192.168.0.147:443` permitida en `WAN` (`ESTABLISHED:ESTABLISHED`).
 * **Filtrado Perimetral:** Descarte automatico de trafico no solicitado mediante `Default deny rule IPv4 (1000000103)` y `Default deny rule IPv6 (1000000105)`.
 * `assets/06-pfsense-state-table-web.png` — Tabla de estados activos HTTPS (`ESTABLISHED`) y traduccion NAT en `FW01`.
+
+---
+
+## 7. Apendice: Integracion SNMP en Zabbix (`MON01`)
+
+* **Servicio SNMP en `FW01`:** Habilitado en puerto UDP `161` vinculado exclusivamente a interfaz `LAN` (`10.10.10.1`) con modulos `MIBII`, `Netgraph`, `Host Resources`, `UCD` y `PF`.
+* **Monitoreo en `MON01`:** Host `FW01.corp.marcelolab.local` dado de alta con template `pfSense by SNMP`, descubriendo automaticamente interfaces fisicas/VLANs y metricas de estado (`Latest data 152`).
+* `assets/07-zabbix-fw01-snmp.png` — Estado operativo `SNMP` en verde y descubrimiento LLD en Zabbix.
