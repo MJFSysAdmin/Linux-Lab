@@ -32,4 +32,3 @@ sudo resize2fs /dev/ubuntu-vg/ubuntu-lv
 
 ![Dashboard de Wazuh en SIEM01](assets/04-SIEM01-wazuh-dashboard.png)
 
-![Estado NAT en FW01](assets/03-FW01-states-SIEM01.png)
