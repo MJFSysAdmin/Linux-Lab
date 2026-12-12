@@ -17,6 +17,32 @@ echo "  Linux-Lab | Wazuh Fleet Deploy (Linux)"
 echo "  Manager: ${MANAGER_IP} | Version: ${WAZUH_VERSION}"
 echo "=================================================="
 
+# ------------------------------------------------------------------------------
+# Preflight en SIEM01: Control de espacio en disco y limpieza de vd_updater
+#
+# Por qué se agrega este bloque:
+# Durante el despliegue se detectó que /var/ossec/queue/vd_updater (caché
+# temporal de descompresión del módulo Vulnerability Detection en Wazuh 4.9.2)
+# acumuló ~38 GB, llevando la partición raíz (/) de SIEM01 al 100% de uso.
+# Esto provocaba dos fallos en cadena:
+#   1. wazuh-authd generaba la key en memoria pero no podía escribir
+#      /var/ossec/etc/client.keys ("No space left on device"), generando
+#      errores falsos de "Duplicate agent name" en los agentes.
+#   2. wazuh-manager no podía reiniciarse correctamente.
+#
+# Solución preventiva:
+# Si el uso de "/" en SIEM01 alcanza o supera el 90%, se detiene el manager,
+# se purgan /var/ossec/queue/vd_updater/{tmp,rocksdb} con permisos wazuh:wazuh
+# (sin globs '*' para evitar fallos de expansión en shell sin sudo) y se
+# vuelve a levantar wazuh-manager antes de desplegar/enrolar agentes.
+# ------------------------------------------------------------------------------
+DISK_USAGE="$(ssh -t "${SSH_USER}@${MANAGER_IP}" "df -P / | awk 'NR==2{gsub(/%/,\"\",\$5); print \$5}'" | tr -d '\r' | tail -n1 || echo "0")"
+if [[ "$DISK_USAGE" =~ ^[0-9]+$ ]] && (( DISK_USAGE >= 90 )); then
+  echo "[WARN] Uso de disco en SIEM01: ${DISK_USAGE}% (>=90%). Limpiando caché de vd_updater..."
+  ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo /var/ossec/bin/wazuh-control stop && sudo rm -rf /var/ossec/queue/vd_updater/tmp /var/ossec/queue/vd_updater/rocksdb && sudo mkdir -p /var/ossec/queue/vd_updater/tmp /var/ossec/queue/vd_updater/rocksdb && sudo chown -R wazuh:wazuh /var/ossec/queue/vd_updater && sudo systemctl start wazuh-manager"
+  echo "[ OK ] Limpieza de vd_updater completada en SIEM01."
+fi
+
 # 1. Asegurar despliegue idempotente en cada nodo de la flota
 for entry in "${HOSTS[@]}"; do
   NAME="${entry%%:*}"
@@ -42,7 +68,6 @@ for entry in "${HOSTS[@]}"; do
   NAME="${entry%%:*}"
   IP="${entry##*:}"
 
-  # Si el agente NO figura en client.keys del manager, forzar re-enrolamiento limpio en el nodo
   if ! grep -qi " ${NAME} " <<<"$REGISTERED"; then
     echo "[WARN] ${NAME} no figura en client.keys de SIEM01. Limpiando key local para re-enrolar..."
     NEED_RESTART_MANAGER=1
@@ -54,7 +79,6 @@ for entry in "${HOSTS[@]}"; do
   fi
 done
 
-# Si hubo desincronización, reiniciar wazuh-manager primero para limpiar caché de wazuh-authd
 if [[ "$NEED_RESTART_MANAGER" -eq 1 ]]; then
   echo "[INFO] Reiniciando wazuh-manager en SIEM01 para sincronizar authd/remoted..."
   ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo systemctl restart wazuh-manager"
