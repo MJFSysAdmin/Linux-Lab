@@ -29,3 +29,5 @@ sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
 sudo resize2fs /dev/ubuntu-vg/ubuntu-lv
 
 ![Agente IAM01 activo en Wazuh](assets/04-Wazuh-endpoints.jpg)
+
+![Dashboard de Wazuh en SIEM01](assets/04-SIEM01-wazuh-dashboard.png)
