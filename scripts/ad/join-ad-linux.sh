@@ -45,7 +45,8 @@ fi
 
 echo "[2/5] Barriendo subredes (${SUBNET_LIST[*]}) en busca de Domain Controller (LDAP/389)..."
 discover_dc() {
-  for prefix in "${SUBNET_LIST[@]}"; do
+  for raw in "${SUBNET_LIST[@]}"; do
+    local prefix="${raw%%/*}"; prefix="$(echo "$prefix" | awk -F. '{print $1"."$2"."$3}')"
     for i in $(seq 1 254); do
       local ip="${prefix}.${i}"
       (
