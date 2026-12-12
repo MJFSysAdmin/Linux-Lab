@@ -64,6 +64,7 @@ echo ">>> Sincronizando estado con SIEM01 (${MANAGER_IP})..."
 REGISTERED="$(ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo cat /var/ossec/etc/client.keys" | tr -d '\r' || true)"
 
 NEED_RESTART_MANAGER=0
+AGENTS_TO_RESTART=()
 for entry in "${HOSTS[@]}"; do
   NAME="${entry%%:*}"
   IP="${entry##*:}"
@@ -71,6 +72,7 @@ for entry in "${HOSTS[@]}"; do
   if ! grep -qi " ${NAME} " <<<"$REGISTERED"; then
     echo "[WARN] ${NAME} no figura en client.keys de SIEM01. Limpiando key local para re-enrolar..."
     NEED_RESTART_MANAGER=1
+    AGENTS_TO_RESTART+=("${NAME}:${IP}")
     if [[ "$IP" == "local" ]]; then
       sudo truncate -s 0 /var/ossec/etc/client.keys 2>/dev/null || true
     else
@@ -79,17 +81,18 @@ for entry in "${HOSTS[@]}"; do
   else
     # Si figura en SIEM01 pero el host perdió su client.keys local (ej. tras purge), eliminar registro huérfano para evitar 'Duplicate agent name'
     if [[ "$IP" == "local" ]]; then
-      HAS_KEY="$(sudo test -s /var/ossec/etc/client.keys && echo yes || echo no)"
+      HAS_KEY="$(sudo test -s /var/ossec/etc/client.keys && echo "__HAS_KEY_YES__" || echo "__HAS_KEY_NO__")"
     else
-      HAS_KEY="$(ssh -t "${SSH_USER}@${IP}" "sudo test -s /var/ossec/etc/client.keys && echo yes || echo no" | tr -d '\r' | tail -n1 || echo no)"
+      HAS_KEY="$(ssh -t "${SSH_USER}@${IP}" "sudo test -s /var/ossec/etc/client.keys && echo __HAS_KEY_YES__ || echo __HAS_KEY_NO__" 2>/dev/null | tr -d '\r' || true)"
     fi
-    if [[ "$HAS_KEY" != "yes" ]]; then
+    if ! grep -q "__HAS_KEY_YES__" <<<"$HAS_KEY"; then
       OLD_ID="$(awk -v n="$NAME" 'tolower($2)==tolower(n){print $1; exit}' <<<"$REGISTERED")"
       echo "[WARN] ${NAME} (ID ${OLD_ID}) existe en SIEM01 pero sin client.keys local. Eliminando entrada huérfana..."
       if [[ -n "$OLD_ID" ]]; then
         ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo /var/ossec/bin/manage_agents -r ${OLD_ID}" >/dev/null
       fi
       NEED_RESTART_MANAGER=1
+      AGENTS_TO_RESTART+=("${NAME}:${IP}")
     fi
   fi
 done
@@ -99,16 +102,14 @@ if [[ "$NEED_RESTART_MANAGER" -eq 1 ]]; then
   ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo systemctl restart wazuh-manager"
   sleep 5
 
-  for entry in "${HOSTS[@]}"; do
+  for entry in "${AGENTS_TO_RESTART[@]}"; do
     NAME="${entry%%:*}"
     IP="${entry##*:}"
-    if ! grep -qi " ${NAME} " <<<"$REGISTERED"; then
-      echo "[INFO] Reiniciando wazuh-agent en ${NAME} para completar enrolamiento..."
-      if [[ "$IP" == "local" ]]; then
-        sudo systemctl restart wazuh-agent
-      else
-        ssh -t "${SSH_USER}@${IP}" "sudo systemctl restart wazuh-agent"
-      fi
+    echo "[INFO] Reiniciando wazuh-agent en ${NAME} para completar enrolamiento..."
+    if [[ "$IP" == "local" ]]; then
+      sudo systemctl restart wazuh-agent
+    else
+      ssh -t "${SSH_USER}@${IP}" "sudo systemctl restart wazuh-agent"
     fi
   done
   sleep 10
