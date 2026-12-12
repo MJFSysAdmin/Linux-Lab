@@ -64,6 +64,16 @@ discover_dc() {
 }
 
 DC_INFO="$(discover_dc || true)"
+if [[ -z "$DC_INFO" && -z "${SUBNETS:-}" ]]; then
+  echo "[WARN] No se encontró un DC en (${SUBNET_LIST[*]})."
+  read -r -p "Ingresá subredes /24 separadas por espacio (ej: 10.10.10 10.10.30): " EXTRA_SUBNETS
+  if [[ -n "$EXTRA_SUBNETS" ]]; then
+    read -r -a SUBNET_LIST <<< "$EXTRA_SUBNETS"
+    echo "[2/5] Barriendo subredes (${SUBNET_LIST[*]}) en busca de Domain Controller (LDAP/389)..."
+    DC_INFO="$(discover_dc || true)"
+  fi
+fi
+
 if [[ -z "$DC_INFO" ]]; then
   echo "[FAIL] No se encontró ningún Domain Controller con LDAP/389 accesible."
   exit 1
