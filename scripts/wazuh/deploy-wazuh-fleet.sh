@@ -17,22 +17,14 @@ echo "  Linux-Lab | Wazuh Fleet Deploy (Linux)"
 echo "  Manager: ${MANAGER_IP} | Version: ${WAZUH_VERSION}"
 echo "=================================================="
 
+# 1. Asegurar despliegue idempotente en cada nodo de la flota
 for entry in "${HOSTS[@]}"; do
   NAME="${entry%%:*}"
   IP="${entry##*:}"
   echo ""
   echo ">>> [${NAME}] (${IP})"
 
-  # Si el agente no tiene client.keys válido en el host, limpiar posible duplicado previo en SIEM01
   if [[ "$IP" == "local" ]]; then
-    if [[ ! -s /var/ossec/etc/client.keys ]]; then
-      echo "[INFO] Sin client.keys local en ${NAME}. Limpiando posible entrada duplicada en SIEM01..."
-      DUP_ID="$(ssh "${SSH_USER}@${MANAGER_IP}" "sudo /var/ossec/bin/manage_agents -l | awk -F'[:,]' '/Name: ${NAME},/{gsub(/ /,\"\",\$2); print \$2}'" || true)"
-      if [[ -n "$DUP_ID" ]]; then
-        ssh "${SSH_USER}@${MANAGER_IP}" "sudo /var/ossec/bin/manage_agents -r ${DUP_ID}" >/dev/null
-        echo "[INFO] Eliminado agente duplicado ID ${DUP_ID} (${NAME}) en SIEM01"
-      fi
-    fi
     bash "$AGENT_SCRIPT" "$MANAGER_IP" "$WAZUH_VERSION"
   else
     scp -q "$AGENT_SCRIPT" "${SSH_USER}@${IP}:/tmp/deploy-wazuh-linux.sh"
@@ -40,9 +32,51 @@ for entry in "${HOSTS[@]}"; do
   fi
 done
 
+# 2. Leer claves registradas actualmente en SIEM01 (reiniciando si hace falta sincronizar authd/client.keys)
+echo ""
+echo ">>> Sincronizando estado con SIEM01 (${MANAGER_IP})..."
+REGISTERED="$(ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo cat /var/ossec/etc/client.keys" | tr -d '\r' || true)"
+
+NEED_RESTART_MANAGER=0
+for entry in "${HOSTS[@]}"; do
+  NAME="${entry%%:*}"
+  IP="${entry##*:}"
+
+  # Si el agente NO figura en client.keys del manager, forzar re-enrolamiento limpio en el nodo
+  if ! grep -qi " ${NAME} " <<<"$REGISTERED"; then
+    echo "[WARN] ${NAME} no figura en client.keys de SIEM01. Limpiando key local para re-enrolar..."
+    NEED_RESTART_MANAGER=1
+    if [[ "$IP" == "local" ]]; then
+      sudo truncate -s 0 /var/ossec/etc/client.keys 2>/dev/null || true
+    else
+      ssh -t "${SSH_USER}@${IP}" "sudo truncate -s 0 /var/ossec/etc/client.keys 2>/dev/null || true"
+    fi
+  fi
+done
+
+# Si hubo desincronización, reiniciar wazuh-manager primero para limpiar caché de wazuh-authd
+if [[ "$NEED_RESTART_MANAGER" -eq 1 ]]; then
+  echo "[INFO] Reiniciando wazuh-manager en SIEM01 para sincronizar authd/remoted..."
+  ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo systemctl restart wazuh-manager"
+  sleep 5
+
+  for entry in "${HOSTS[@]}"; do
+    NAME="${entry%%:*}"
+    IP="${entry##*:}"
+    if ! grep -qi " ${NAME} " <<<"$REGISTERED"; then
+      echo "[INFO] Reiniciando wazuh-agent en ${NAME} para completar enrolamiento..."
+      if [[ "$IP" == "local" ]]; then
+        sudo systemctl restart wazuh-agent
+      else
+        ssh -t "${SSH_USER}@${IP}" "sudo systemctl restart wazuh-agent"
+      fi
+    fi
+  done
+  sleep 10
+fi
+
 echo ""
 echo "=================================================="
 echo "  Verificación final en SIEM01 (${MANAGER_IP})"
 echo "=================================================="
-sleep 5
 ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo /var/ossec/bin/agent_control -l"
