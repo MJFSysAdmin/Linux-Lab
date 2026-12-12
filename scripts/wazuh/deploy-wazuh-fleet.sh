@@ -76,6 +76,21 @@ for entry in "${HOSTS[@]}"; do
     else
       ssh -t "${SSH_USER}@${IP}" "sudo truncate -s 0 /var/ossec/etc/client.keys 2>/dev/null || true"
     fi
+  else
+    # Si figura en SIEM01 pero el host perdió su client.keys local (ej. tras purge), eliminar registro huérfano para evitar 'Duplicate agent name'
+    if [[ "$IP" == "local" ]]; then
+      HAS_KEY="$(sudo test -s /var/ossec/etc/client.keys && echo yes || echo no)"
+    else
+      HAS_KEY="$(ssh -t "${SSH_USER}@${IP}" "sudo test -s /var/ossec/etc/client.keys && echo yes || echo no" | tr -d '\r' | tail -n1 || echo no)"
+    fi
+    if [[ "$HAS_KEY" != "yes" ]]; then
+      OLD_ID="$(awk -v n="$NAME" 'tolower($2)==tolower(n){print $1; exit}' <<<"$REGISTERED")"
+      echo "[WARN] ${NAME} (ID ${OLD_ID}) existe en SIEM01 pero sin client.keys local. Eliminando entrada huérfana..."
+      if [[ -n "$OLD_ID" ]]; then
+        ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo /var/ossec/bin/manage_agents -r ${OLD_ID}" >/dev/null
+      fi
+      NEED_RESTART_MANAGER=1
+    fi
   fi
 done
 
