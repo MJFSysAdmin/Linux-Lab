@@ -158,9 +158,9 @@ for entry in "${LINUX_HOSTS[@]}"; do
     if [[ "$IP" == "local" ]]; then
       HAS_KEY="$(sudo test -s /var/ossec/etc/client.keys && echo "__HAS_KEY_YES__" || echo "__HAS_KEY_NO__")"
     else
-      HAS_KEY="$(ssh -t "${SSH_USER}@${IP}" "sudo test -s /var/ossec/etc/client.keys && echo __HAS_KEY_YES__ || echo __HAS_KEY_NO__" 2>/dev/null | tr -d '\r' || true)"
+      HAS_KEY="$(ssh -t "${SSH_USER}@${IP}" "sudo test -s /var/ossec/etc/client.keys && echo __HAS_KEY_YES__ || echo __HAS_KEY_NO__" | tr -d '\r' || true)"
     fi
-    if ! grep -q "__HAS_KEY_YES__" <<<"$HAS_KEY"; then
+    if grep -q "__HAS_KEY_NO__" <<<"$HAS_KEY"; then
       OLD_ID="$(awk -v n="$NAME" 'tolower($2)==tolower(n){print $1; exit}' <<<"$REGISTERED")"
       echo "[WARN] ${NAME} (ID ${OLD_ID}) existe en SIEM01 pero sin client.keys local. Eliminando entrada huérfana..."
       if [[ -n "$OLD_ID" ]]; then
