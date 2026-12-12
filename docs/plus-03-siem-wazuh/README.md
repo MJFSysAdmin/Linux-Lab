@@ -31,3 +31,5 @@ sudo resize2fs /dev/ubuntu-vg/ubuntu-lv
 ![Agente IAM01 activo en Wazuh](assets/04-Wazuh-endpoints.jpg)
 
 ![Dashboard de Wazuh en SIEM01](assets/04-SIEM01-wazuh-dashboard.png)
+
+![Estado NAT en FW01](assets/03-FW01-states-SIEM01.png)
