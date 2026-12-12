@@ -32,3 +32,11 @@ sudo resize2fs /dev/ubuntu-vg/ubuntu-lv
 
 ![Dashboard de Wazuh en SIEM01](assets/04-SIEM01-wazuh-dashboard.png)
 
+
+## Integración con Zabbix (`MON01` — Auto-registration)
+- **Agente:** `zabbix-agent` v7.0.22 instalado en `SIEM01` (`10.10.30.40`) con `ServerActive=10.10.10.20` y `HostMetadata=Linux`.
+- **Firewall (`FW01`):** Habilitado `TCP/10051` hacia `10.10.10.20` (regla de `Allow Zabbix Agent Active` en `SOC_SIEM` / `IAM_ITSM` por encima del bloqueo hacia `LAN subnets`).
+- **Estado:** `SIEM01` registrado y reportando métricas en `MON01` (`ZBX` en verde, 75 ítems activos, 0 problemas).
+
+![Regla de firewall en FW01 para Zabbix](assets/04-pfsense-rule-update.jpg)
+![SIEM01 activo en Zabbix MON01](assets/04-Zabbix-all-hosts.jpg)
