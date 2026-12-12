@@ -2,11 +2,11 @@
 set -euo pipefail
 
 WAZUH_MANAGER="${1:-10.10.30.40}"
+WAZUH_VERSION="${2:-4.9.2-1}"
 WAZUH_AGENT_NAME="$(hostname -s)"
 
-echo "=== Deploy Wazuh Agent (Linux) -> Manager: ${WAZUH_MANAGER} | Agent: ${WAZUH_AGENT_NAME} ==="
+echo "=== Deploy Wazuh Agent (Linux) -> Manager: ${WAZUH_MANAGER} | Version: ${WAZUH_VERSION} | Agent: ${WAZUH_AGENT_NAME} ==="
 
-# 1. Dependencias y repo oficial de Wazuh (Debian/Ubuntu)
 sudo apt-get update -qq
 sudo apt-get install -y -qq gnupg apt-transport-https curl
 
@@ -19,13 +19,16 @@ if [[ ! -f /etc/apt/sources.list.d/wazuh.list ]]; then
   echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" | sudo tee /etc/apt/sources.list.d/wazuh.list > /dev/null
 fi
 
-# 2. Instalación no interactiva
 sudo apt-get update -qq
-sudo WAZUH_MANAGER="${WAZUH_MANAGER}" WAZUH_AGENT_NAME="${WAZUH_AGENT_NAME}" apt-get install -y -qq wazuh-agent
+sudo apt-mark unhold wazuh-agent >/dev/null 2>&1 || true
+sudo DEBIAN_FRONTEND=noninteractive WAZUH_MANAGER="${WAZUH_MANAGER}" WAZUH_AGENT_NAME="${WAZUH_AGENT_NAME}" \
+  apt-get install -y --allow-downgrades -o Dpkg::Options::="--force-confnew" "wazuh-agent=${WAZUH_VERSION}"
 
-# 3. Habilitar e iniciar servicio
+# Pinear versión para evitar que un apt upgrade vuelva a subirlo a 4.14.x
+sudo apt-mark hold wazuh-agent
+
 sudo systemctl daemon-reload
 sudo systemctl enable --now wazuh-agent
+sudo systemctl restart wazuh-agent
 
-# 4. Verificación rápida
-sudo systemctl is-active --quiet wazuh-agent && echo "[ OK ] wazuh-agent activo en ${WAZUH_AGENT_NAME}" || { echo "[FAIL] wazuh-agent no levantó"; exit 1; }
+sudo systemctl is-active --quiet wazuh-agent && echo "[ OK ] wazuh-agent ${WAZUH_VERSION} activo en ${WAZUH_AGENT_NAME}" || { echo "[FAIL] wazuh-agent no levantó"; exit 1; }
