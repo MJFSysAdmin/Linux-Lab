@@ -49,3 +49,13 @@ Initial authentication testing against `ldap://10.10.10.10:389` failed with `err
 
 #### Synchronized Active Directory Users
 ![Keycloak AD Users](assets/02-keycloak-ad-users.png)
+
+## 5. Zabbix Monitoring Integration (`MON01`)
+
+Both **`FW01`** and **`IAM01`** are actively monitored from **`MON01` (`10.10.10.20`)**:
+
+* **`FW01 - pfSense Perimeter Firewall` (`10.10.10.1:161`):** Monitored via **SNMPv2c** using community `marcelolab_ro` stored in HashiCorp Vault (`secret/infra/pfsense-snmp`).
+* **`IAM01` (`10.10.30.30:10050`):** Monitored via **`zabbix-agent2`** (`ZBX` green status).
+
+#### Zabbix Host Availability (`FW01` & `IAM01`)
+![Zabbix Monitoring FW01 and IAM01](assets/03-IAM01-FW01-Zabbix.png)
