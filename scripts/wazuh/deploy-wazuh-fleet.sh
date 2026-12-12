@@ -1,20 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# ==============================================================================
+# Template de Deploy Masivo con Auto-Discovery (Linux + Windows)
+# Uso:
+#   ./deploy-wazuh-fleet.sh [MANAGER_IP] [VERSION] [SSH_USER]
+# Variables opcionales (para reutilizar como template de otro agente):
+#   SUBNETS="10.10.10 10.10.30"
+#   LINUX_SCRIPT="scripts/wazuh/deploy-wazuh-linux.sh"
+#   WIN_SCRIPT="scripts/wazuh/deploy-wazuh-windows.ps1"
+#   INCLUDE_LOCAL="true"
+# ==============================================================================
 MANAGER_IP="${1:-10.10.30.40}"
 WAZUH_VERSION="${2:-4.9.2-1}"
 SSH_USER="${3:-administrator}"
-AGENT_SCRIPT="$(dirname "$0")/deploy-wazuh-linux.sh"
 
-HOSTS=(
-  "marce-Latitude-5440:local"
-  "MON01:10.10.10.20"
-  "IAM01:10.10.30.30"
-)
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+LINUX_SCRIPT="${LINUX_SCRIPT:-${SCRIPT_DIR}/deploy-wazuh-linux.sh}"
+WIN_SCRIPT="${WIN_SCRIPT:-${SCRIPT_DIR}/deploy-wazuh-windows.ps1}"
+INCLUDE_LOCAL="${INCLUDE_LOCAL:-true}"
+read -r -a SUBNET_LIST <<< "${SUBNETS:-10.10.10 10.10.30}"
 
 echo "=================================================="
-echo "  Linux-Lab | Wazuh Fleet Deploy (Linux)"
+echo "  Linux-Lab | Fleet Deploy (Auto-Discovery)"
 echo "  Manager: ${MANAGER_IP} | Version: ${WAZUH_VERSION}"
+echo "  Subredes: ${SUBNET_LIST[*]}"
 echo "=================================================="
 
 # ------------------------------------------------------------------------------
@@ -29,43 +39,108 @@ echo "=================================================="
 #      /var/ossec/etc/client.keys ("No space left on device"), generando
 #      errores falsos de "Duplicate agent name" en los agentes.
 #   2. wazuh-manager no podía reiniciarse correctamente.
-#
-# Solución preventiva:
-# Si el uso de "/" en SIEM01 alcanza o supera el 90%, se detiene el manager,
-# se purgan /var/ossec/queue/vd_updater/{tmp,rocksdb} con permisos wazuh:wazuh
-# (sin globs '*' para evitar fallos de expansión en shell sin sudo) y se
-# vuelve a levantar wazuh-manager antes de desplegar/enrolar agentes.
 # ------------------------------------------------------------------------------
-DISK_USAGE="$(ssh -t "${SSH_USER}@${MANAGER_IP}" "df -P / | awk 'NR==2{gsub(/%/,\"\",\$5); print \$5}'" | tr -d '\r' | tail -n1 || echo "0")"
+DISK_USAGE="$(ssh -t "${SSH_USER}@${MANAGER_IP}" "df -P / | awk 'NR==2{gsub(/%/,\"\",\$5); print \$5}'" 2>/dev/null | tr -d '\r' | tail -n1 || echo "0")"
 if [[ "$DISK_USAGE" =~ ^[0-9]+$ ]] && (( DISK_USAGE >= 90 )); then
   echo "[WARN] Uso de disco en SIEM01: ${DISK_USAGE}% (>=90%). Limpiando caché de vd_updater..."
   ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo /var/ossec/bin/wazuh-control stop && sudo rm -rf /var/ossec/queue/vd_updater/tmp /var/ossec/queue/vd_updater/rocksdb && sudo mkdir -p /var/ossec/queue/vd_updater/tmp /var/ossec/queue/vd_updater/rocksdb && sudo chown -R wazuh:wazuh /var/ossec/queue/vd_updater && sudo systemctl start wazuh-manager"
   echo "[ OK ] Limpieza de vd_updater completada en SIEM01."
 fi
 
-# 1. Asegurar despliegue idempotente en cada nodo de la flota
-for entry in "${HOSTS[@]}"; do
+# ------------------------------------------------------------------------------
+# Auto-Discovery de hosts Linux (SSH/22) y Windows (WinRM/5985 o OpenSSH/22)
+# ------------------------------------------------------------------------------
+discover_hosts() {
+  echo ">>> Barriendo subredes (${SUBNET_LIST[*]}) en busca de hosts Linux/Windows..." >&2
+  for prefix in "${SUBNET_LIST[@]}"; do
+    for i in $(seq 1 254); do
+      local ip="${prefix}.${i}"
+      [[ "$ip" == "$MANAGER_IP" ]] && continue
+      (
+        # 1) Probar SSH (22/tcp) para Linux o Windows con OpenSSH
+        if timeout 0.2 bash -c "</dev/tcp/${ip}/22" 2>/dev/null; then
+          info="$(ssh -o BatchMode=yes -o ConnectTimeout=2 -o StrictHostKeyChecking=no \
+            "${SSH_USER}@${ip}" "uname -s 2>/dev/null && hostname 2>/dev/null" 2>/dev/null || true)"
+          os="$(sed -n '1p' <<<"$info" | tr -d '\r')"
+          hname="$(sed -n '2p' <<<"$info" | tr -d '\r')"
+          if [[ "$os" == "Linux" && -n "$hname" ]]; then
+            echo "linux:${hname}:${ip}"
+            exit 0
+          fi
+        fi
+        # 2) Probar WinRM (5985/tcp) para hosts Windows sin SSH
+        if timeout 0.2 bash -c "</dev/tcp/${ip}/5985" 2>/dev/null; then
+          echo "windows:win-${ip//./-}:${ip}"
+        fi
+      ) &
+    done
+    wait
+  done | sort -u
+}
+
+LINUX_HOSTS=()
+WINDOWS_HOSTS=()
+
+if [[ "$INCLUDE_LOCAL" == "true" ]]; then
+  LOCAL_NAME="$(hostname)"
+  LINUX_HOSTS+=("${LOCAL_NAME}:local")
+fi
+
+while IFS= read -r line; do
+  [[ -z "$line" ]] && continue
+  TYPE="${line%%:*}"
+  REST="${line#*:}"
+  if [[ "$TYPE" == "linux" ]]; then
+    LINUX_HOSTS+=("$REST")
+  elif [[ "$TYPE" == "windows" ]]; then
+    WINDOWS_HOSTS+=("$REST")
+  fi
+done < <(discover_hosts)
+
+echo "[INFO] Hosts Linux detectados: ${#LINUX_HOSTS[@]}"
+for h in "${LINUX_HOSTS[@]}"; do echo "   - ${h}"; done
+echo "[INFO] Hosts Windows detectados: ${#WINDOWS_HOSTS[@]}"
+for h in "${WINDOWS_HOSTS[@]}"; do echo "   - ${h}"; done
+
+# 1. Despliegue idempotente en flota Linux
+for entry in "${LINUX_HOSTS[@]}"; do
   NAME="${entry%%:*}"
   IP="${entry##*:}"
   echo ""
-  echo ">>> [${NAME}] (${IP})"
+  echo ">>> [LINUX] ${NAME} (${IP})"
 
   if [[ "$IP" == "local" ]]; then
-    bash "$AGENT_SCRIPT" "$MANAGER_IP" "$WAZUH_VERSION"
+    bash "$LINUX_SCRIPT" "$MANAGER_IP" "$WAZUH_VERSION"
   else
-    scp -q "$AGENT_SCRIPT" "${SSH_USER}@${IP}:/tmp/deploy-wazuh-linux.sh"
-    ssh -t "${SSH_USER}@${IP}" "bash /tmp/deploy-wazuh-linux.sh '${MANAGER_IP}' '${WAZUH_VERSION}'"
+    scp -q "$LINUX_SCRIPT" "${SSH_USER}@${IP}:/tmp/deploy-agent-linux.sh"
+    ssh -t "${SSH_USER}@${IP}" "bash /tmp/deploy-agent-linux.sh '${MANAGER_IP}' '${WAZUH_VERSION}'"
   fi
 done
 
-# 2. Leer claves registradas actualmente en SIEM01 (reiniciando si hace falta sincronizar authd/client.keys)
+# 2. Reporte / despliegue en flota Windows
+if [[ "${#WINDOWS_HOSTS[@]}" -gt 0 ]]; then
+  echo ""
+  if [[ -f "$WIN_SCRIPT" ]]; then
+    for entry in "${WINDOWS_HOSTS[@]}"; do
+      NAME="${entry%%:*}"
+      IP="${entry##*:}"
+      echo ">>> [WINDOWS] ${NAME} (${IP}) - Listo para ejecutar ${WIN_SCRIPT} vía WinRM/Ansible"
+    done
+  else
+    echo "[INFO] Hosts Windows detectados, pero no existe ${WIN_SCRIPT}."
+    echo "       Creá el script PowerShell de instalación MSI para automatizarlos."
+  fi
+fi
+
+# 3. Sincronización de client.keys y limpieza de IDs huérfanos en SIEM01
 echo ""
 echo ">>> Sincronizando estado con SIEM01 (${MANAGER_IP})..."
-REGISTERED="$(ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo cat /var/ossec/etc/client.keys" | tr -d '\r' || true)"
+REGISTERED="$(ssh -t "${SSH_USER}@${MANAGER_IP}" "sudo cat /var/ossec/etc/client.keys" 2>/dev/null | tr -d '\r' || true)"
 
 NEED_RESTART_MANAGER=0
 AGENTS_TO_RESTART=()
-for entry in "${HOSTS[@]}"; do
+
+for entry in "${LINUX_HOSTS[@]}"; do
   NAME="${entry%%:*}"
   IP="${entry##*:}"
 
@@ -79,7 +154,7 @@ for entry in "${HOSTS[@]}"; do
       ssh -t "${SSH_USER}@${IP}" "sudo truncate -s 0 /var/ossec/etc/client.keys 2>/dev/null || true"
     fi
   else
-    # Si figura en SIEM01 pero el host perdió su client.keys local (ej. tras purge), eliminar registro huérfano para evitar 'Duplicate agent name'
+    # Validación robusta con marcadores para evitar falsos positivos por salida de PTY/sudo
     if [[ "$IP" == "local" ]]; then
       HAS_KEY="$(sudo test -s /var/ossec/etc/client.keys && echo "__HAS_KEY_YES__" || echo "__HAS_KEY_NO__")"
     else
