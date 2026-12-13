@@ -74,3 +74,39 @@ Referencia técnica y nomenclatura clave de **Infraestructura, Redes, Automatiza
 | **SCA** | Wazuh | *Security Configuration Assessment*: escáner automático que evalúa endpoints contra estándares de hardening (ej. **CIS Benchmarks**). | Auditoría CIS Windows 11 en `MF000001` / `MF000002`. |
 | **Tuning / Whitelisting** | SOC / SIEM | Ajuste de reglas para silenciar falsos positivos (actividad legítima del sistema o herramientas de admin) sin cegar la detección. | Pendiente excluir `ossec-agent` → `SecEdit.exe` en la regla `92066`. |
 | **MITRE ATT&CK** | Ciberseguridad | Base de conocimiento estándar de tácticas y técnicas de adversarios (*MITRE Corporation*). Permite clasificar alertas con códigos universales. | `T1059.003` (*Windows Command Shell*), `T1087` (*Account Discovery*), `T1543.003` (*Windows Service*). |
+
+---
+
+## 6. Firewall & Seguridad Perimetral (`pfSense`)
+
+| Término / Nomenclatura | Ámbito | Definición técnica | Uso en `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **Stateful Firewall** | Redes / Seguridad | Inspecciona el estado completo de cada conexión (tabla de estados), no solo paquetes aislados; permite automáticamente el tráfico de respuesta de sesiones legítimas. | Núcleo de filtrado de `pfSense` entre WAN, LAN y subredes segmentadas. |
+| **NAT (Network Address Translation)** | Redes / `pfSense` | Traduce direcciones IP privadas a la IP pública (Outbound NAT) o redirige puertos externos a servicios internos (Port Forward). | Salida a internet de las VMs sin exponer las subredes `10.10.x.0/24`. |
+| **Reglas de Firewall (Top-Down)** | `pfSense` | Se evalúan estrictamente de arriba hacia abajo; la primera regla que coincide se aplica (*First Match Wins*). Por defecto todo lo no permitido se bloquea (*Implicit Deny*). | Aislamiento entre `10.10.10.0/24` (AD/Workstations), `10.10.20.0/24` y `10.10.30.0/24` (`SIEM01`). |
+| **Alias** | `pfSense` | Variables reutilizables que agrupan IPs, subredes o puertos para mantener reglas legibles y fáciles de actualizar. | Agrupar puertos de Wazuh (`1514`, `1515`) o IPs de servidores. |
+| **VLAN (802.1Q)** | Redes / Switching | Etiquetado de tráfico para separar lógicamente múltiples redes sobre una misma interfaz física o virtual. | Segmentación de tráfico de gestión, servidores, endpoints y seguridad. |
+
+---
+
+## 7. Monitoreo de Infraestructura (`Zabbix` / `mon01`)
+
+| Término / Nomenclatura | Ámbito | Definición técnica | Uso en `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **Monitoring vs. SIEM** | Observabilidad | *Monitoring* (`Zabbix`) vigila salud, disponibilidad y rendimiento (CPU, RAM, disco, servicios). *SIEM* (`Wazuh`) correlaciona eventos de seguridad, logs y amenazas. | `mon01` (`Zabbix`) para disponibilidad; `SIEM01` (`Wazuh`) para seguridad. |
+| **Host / Item / Trigger** | `Zabbix` | *Host*: equipo monitoreado. *Item*: métrica concreta recolectada (ej. `% CPU libre`). *Trigger*: condición lógica que dispara un problema cuando el *Item* cruza un umbral. | Alertar si cae un servicio crítico o si el disco de `SIEM01` supera cierto límite. |
+| **Template (Plantilla)** | `Zabbix` | Conjunto predefinido de *Items*, *Triggers*, gráficos y reglas de descubrimiento aplicable a múltiples hosts iguales de una sola vez. | Plantillas Linux/Windows asignadas a los nodos del lab. |
+| **Active vs. Passive Checks** | `Zabbix Agent` | *Passive*: el server le pregunta al agente cada X segundos. *Active*: el agente pide la lista de métricas y empuja los datos al server (ideal detrás de NAT/firewall). | Recolección de métricas desde endpoints Windows y Linux hacia `mon01`. |
+| **SNMP / ICMP Ping** | Monitoreo / Redes | Protocolos *agentless* para monitorear disponibilidad básica (`ICMP`) o dispositivos de red como firewalls/switches (`SNMP`). | Chequeo de vida de gateways y equipos sin agente Zabbix. |
+
+---
+
+## 8. Gestión de Secretos & IAM (`HashiCorp Vault` / `IAM01`)
+
+| Término / Nomenclatura | Ámbito | Definición técnica | Uso en `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **IAM (Identity & Access Management)** | Seguridad | Disciplina y stack encargado de gestionar quién es un usuario/servicio (*Autenticación*) y qué tiene permitido hacer (*Autorización*). | Centralizado entre `DC01` (Active Directory) e `IAM01`. |
+| **Secrets Management** | `HashiCorp Vault` | Almacenamiento cifrado y centralizado de contraseñas, tokens, claves API y certificados, evitando credenciales en texto plano en scripts o repos Git. | Custodia de secretos y credenciales operativas del lab en `IAM01`. |
+| **Seal / Unseal** | `HashiCorp Vault` | Mecanismo de seguridad: al arrancar, `Vault` inicia *sellado* (no puede descifrar sus datos). Necesita las claves de *unseal* para reconstruir la llave maestra en memoria. | Procedimiento de arranque tras reiniciar `IAM01`. |
+| **Secret Engine (KV)** | `HashiCorp Vault` | Plugin que almacena o genera secretos. El más común es **KV (Key-Value)** para pares clave/valor versionados. | Guardar credenciales de administración, servicios o playbooks. |
+| **Policies (HCL) & Tokens** | `HashiCorp Vault` | *HCL* (*HashiCorp Configuration Language*): sintaxis declarativa para definir permisos de mínimo privilegio (*Least Privilege*) asociados a tokens o roles. | Restringir qué scripts o usuarios pueden leer rutas específicas de secretos. |
