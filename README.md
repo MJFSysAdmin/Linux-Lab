@@ -61,3 +61,4 @@ portfolio/screenshots/           # redact before committing
 
 * **[Diccionario Técnico (`glosario-tecnico.md`)](docs/00-Overview/glosario-tecnico.md)** — Nomenclatura, conceptos de arquitectura, automatización (Ansible), Split DNS, Sysmon/ETW y Wazuh/MITRE ATT&CK usados en el lab.
 * **[Tuning y Hardening de SIEM (`siem-tuning-and-hardening.md`)](docs/plus-03-siem-wazuh/siem-tuning-and-hardening.md)** — Configuración centralizada de `agent.conf`, despliegue de Sysmon v15.3 y validación end-to-end en `SIEM01`.
+* **[Technical Glossary — English (`glosario-tecnico-en.md`)](docs/00-Overview/glosario-tecnico-en.md)** — English mirror covering Proxmox, Ansible, Split DNS, Sysmon/ETW, Wazuh/MITRE ATT&CK, `pfSense`, `Zabbix`, and `HashiCorp Vault`.
