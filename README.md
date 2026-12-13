@@ -56,3 +56,8 @@ portfolio/screenshots/           # redact before committing
 * **Lab Plus SOC Roadmap:** [docs/appendix-lab-plus.md](docs/appendix-lab-plus.md)
 
 ![Enterprise Homelab Architecture — Phase 1](docs/assets/enterprise-homelab-phase1-linkedin.jpg)
+
+## 📖 Documentación de Referencia Rápida
+
+* **[Diccionario Técnico (`glosario-tecnico.md`)](docs/00-Overview/glosario-tecnico.md)** — Nomenclatura, conceptos de arquitectura, automatización (Ansible), Split DNS, Sysmon/ETW y Wazuh/MITRE ATT&CK usados en el lab.
+* **[Tuning y Hardening de SIEM (`siem-tuning-and-hardening.md`)](docs/plus-03-siem-wazuh/siem-tuning-and-hardening.md)** — Configuración centralizada de `agent.conf`, despliegue de Sysmon v15.3 y validación end-to-end en `SIEM01`.
