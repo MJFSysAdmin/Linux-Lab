@@ -41,3 +41,9 @@ Antes de que `LINUX01` pueda gestionar el equipo con Ansible, el cliente debe te
   - Regla `92004` (Nivel 4, MITRE `T1059.003`): *Powershell process spawned Windows command shell instance*.
   - Regla `92032` (Nivel 3, MITRE `T1087`, `T1059.003`): *Suspicious Windows cmd shell execution* (`whoami.exe`).
 - **Observación de tuning:** Regla `92066` (Nivel 4) disparó sobre `ossec-agent` ejecutando `SecEdit.exe` durante el escaneo SCA (candidato a exclusión/whitelist en `local_rules.xml`).
+
+## Tuning de Falsos Positivos (`local_rules.xml`)
+
+* **Regla `100102` (level 0):** Exclusión de falso positivo de `rootcheck` (regla `510`) en `/bin/diff`.
+* **Regla `100103` (level 0):** Exclusión de `SecEdit.exe` ejecutado por `NT AUTHORITY\SYSTEM` desde `ossec-agent` durante auditorías SCA (regla padre `92066`).
+* **Validación:** `wazuh-analysisd -t` sin advertencias ni errores de ID duplicado, servicio `wazuh-manager` reiniciado.
