@@ -1,0 +1,72 @@
+---
+# Playbook: Habilitación de PowerShell Remoting Protocol (PSRP) sobre OpenSSH en Windows
+#           Enable PowerShell Remoting Protocol (PSRP) over OpenSSH on Windows
+# Repositorio / Repository: MJFSysAdmin/Linux-Lab
+# Descripción / Description:
+#   ES: Instala PowerShell 7 (pwsh), configura el subsistema SSH en UTF-8 sin BOM y habilita
+#       el acceso remoto nativo desde clientes Linux (New-PSSession / Enter-PSSession).
+#   EN: Installs PowerShell 7 (pwsh), configures the SSH subsystem in UTF-8 without BOM, and
+#       enables native remote access from Linux clients (New-PSSession / Enter-PSSession).
+
+- name: Configurar PSRP sobre OpenSSH en servidores Windows / Configure PSRP over OpenSSH on Windows servers
+  hosts: "{{ target_hosts | default('domain_controllers') }}"
+  gather_facts: false
+
+  vars_prompt:
+    - name: target_hosts
+      prompt: |
+        [?] ES: Grupo o host destino del inventario (Enter para 'domain_controllers'):
+            EN: Target inventory group or host (Enter for 'domain_controllers'):
+            Ejemplo / Example: dc01.corp.marcelolab.local
+      private: false
+      default: "domain_controllers"
+
+    - name: pwsh_version
+      prompt: |
+        [?] ES: Versión de PowerShell 7 a instalar (Enter para 7.4.6 LTS):
+            EN: PowerShell 7 version to install (Enter for 7.4.6 LTS):
+      private: false
+      default: "7.4.6"
+
+  tasks:
+    - name: Verificar si PowerShell 7 ya está instalado / Check if PowerShell 7 is already installed
+      ansible.windows.win_stat:
+        path: 'C:\Program Files\PowerShell\7\pwsh.exe'
+      register: pwsh_bin
+
+    - name: Descargar instalador MSI de PowerShell {{ pwsh_version }} / Download PowerShell {{ pwsh_version }} MSI installer
+      ansible.windows.win_get_url:
+        url: "https://github.com/PowerShell/PowerShell/releases/download/v{{ pwsh_version }}/PowerShell-{{ pwsh_version }}-win-x64.msi"
+        dest: '%TEMP%\PowerShell-{{ pwsh_version }}-win-x64.msi'
+      when: not pwsh_bin.stat.exists
+
+    - name: Instalar PowerShell 7 de forma desatendida (sin reiniciar WinRM) / Silently install PowerShell 7 (without restarting WinRM)
+      ansible.windows.win_package:
+        path: '%TEMP%\PowerShell-{{ pwsh_version }}-win-x64.msi'
+        arguments: '/qn /norestart'
+        state: present
+      when: not pwsh_bin.stat.exists
+
+    - name: Garantizar que el servicio OpenSSH Server (sshd) esté activo / Ensure OpenSSH Server (sshd) service is running
+      ansible.windows.win_service:
+        name: sshd
+        start_mode: auto
+        state: started
+
+    - name: Desplegar sshd_config limpio (UTF-8 sin BOM) con subsistema PS 7 / Deploy clean sshd_config (UTF-8 without BOM) with PS 7 subsystem
+      ansible.windows.win_copy:
+        dest: 'C:\ProgramData\ssh\sshd_config'
+        content: |
+          PasswordAuthentication yes
+          PubkeyAuthentication yes
+          Subsystem sftp sftp-server.exe
+          Subsystem powershell C:/Progra~1/PowerShell/7/pwsh.exe -sshs -NoLogo
+          Match Group administrators
+                 AuthorizedKeysFile __PROGRAMDATA__/ssh/administrators_authorized_keys
+      notify: Reiniciar servicio sshd / Restart sshd service
+
+  handlers:
+    - name: Reiniciar servicio sshd / Restart sshd service
+      ansible.windows.win_service:
+        name: sshd
+        state: restarted
