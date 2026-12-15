@@ -1,0 +1,171 @@
+---
+# ==============================================================================
+# Playbook: keycloak_oidc_client.yml
+# Purpose / Propósito:
+#   Interactive & reusable Ansible playbook to provision an OIDC client in
+#   Keycloak (IAM01) with the required `username` userinfo mapper.
+#   Playbook interactivo y reutilizable para crear clientes OIDC en Keycloak
+#   (IAM01) incluyendo el mapper `username` en userinfo.
+#
+# Usage / Uso:
+#   ansible-playbook ansible/sso/keycloak_oidc_client.yml
+# ==============================================================================
+
+- name: Provision OIDC Client in Keycloak / Aprovisionar Cliente OIDC en Keycloak
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_prompt:
+    - name: keycloak_url
+      prompt: |
+        [EN] Keycloak base URL (e.g. https://sso.corp.mycompany.com)
+        [ES] URL base de Keycloak (ej. https://sso.corp.marcelolab.local)
+      default: "https://sso.corp.marcelolab.local"
+      private: false
+
+    - name: keycloak_realm
+      prompt: |
+        [EN] Target Realm name (e.g. mycompany-corp)
+        [ES] Nombre del Realm destino (ej. marcelolab-corp)
+      default: "marcelolab-corp"
+      private: false
+
+    - name: keycloak_admin_user
+      prompt: |
+        [EN] Keycloak admin username (master realm)
+        [ES] Usuario admin de Keycloak (realm master)
+      default: "admin"
+      private: false
+
+    - name: keycloak_admin_password
+      prompt: |
+        [EN] Keycloak admin password (input hidden)
+        [ES] Contraseña admin de Keycloak (entrada oculta)
+      private: true
+
+    - name: service_client_id
+      prompt: |
+        [EN] OIDC Client ID for the service (e.g. glpi-itsm, zabbix-mon, wazuh-siem)
+        [ES] Client ID OIDC para el servicio (ej. glpi-itsm, zabbix-mon, wazuh-siem)
+      default: "glpi-itsm"
+      private: false
+
+    - name: service_root_url
+      prompt: |
+        [EN] Service Root URL (e.g. http://192.168.0.51:8080 or https://app.corp.mycompany.com)
+        [ES] URL raíz del servicio (ej. http://192.168.0.51:8080)
+      default: "http://192.168.0.51:8080"
+      private: false
+
+    - name: service_redirect_uri
+      prompt: |
+        [EN] Full OIDC Callback / Redirect URI
+             Hint GLPI (singlesignon v2.1.1): <root_url>/plugins/singlesignon/front/callback.php/provider/1
+        [ES] URI completa de Callback / Redirect OIDC
+             Hint GLPI: http://192.168.0.51:8080/plugins/singlesignon/front/callback.php/provider/1
+      default: "http://192.168.0.51:8080/plugins/singlesignon/front/callback.php/provider/1"
+      private: false
+
+    - name: validate_ssl_certs
+      prompt: |
+        [EN] Validate TLS/SSL certificates? (true/false — use false for self-signed labs)
+        [ES] ¿Validar certificados TLS/SSL? (true/false — usar false en labs autofirmados)
+      default: "false"
+      private: false
+
+  tasks:
+    - name: "[EN] Get Keycloak Admin Access Token / [ES] Obtener token admin de Keycloak"
+      ansible.builtin.uri:
+        url: "{{ keycloak_url }}/realms/master/protocol/openid-connect/token"
+        method: POST
+        body_format: form-urlencoded
+        body:
+          client_id: "admin-cli"
+          username: "{{ keycloak_admin_user }}"
+          password: "{{ keycloak_admin_password }}"
+          grant_type: "password"
+        validate_certs: "{{ validate_ssl_certs | bool }}"
+        status_code: 200
+      register: kc_token
+
+    - name: "[EN] Check if OIDC client already exists / [ES] Verificar si el cliente ya existe"
+      ansible.builtin.uri:
+        url: "{{ keycloak_url }}/admin/realms/{{ keycloak_realm }}/clients?clientId={{ service_client_id }}"
+        method: GET
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        validate_certs: "{{ validate_ssl_certs | bool }}"
+        status_code: 200
+      register: existing_client
+
+    - name: "[EN] Create Confidential OIDC Client / [ES] Crear cliente OIDC confidencial"
+      ansible.builtin.uri:
+        url: "{{ keycloak_url }}/admin/realms/{{ keycloak_realm }}/clients"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+          Content-Type: "application/json"
+        body_format: json
+        body:
+          clientId: "{{ service_client_id }}"
+          enabled: true
+          protocol: "openid-connect"
+          publicClient: false
+          standardFlowEnabled: true
+          directAccessGrantsEnabled: true
+          rootUrl: "{{ service_root_url }}"
+          redirectUris:
+            - "{{ service_redirect_uri }}"
+          webOrigins:
+            - "{{ service_root_url }}"
+          protocolMappers:
+            # Prevents "The login is not valid" on apps expecting 'username' in userinfo
+            # Evita errores de login en apps que esperan el claim 'username' en userinfo
+            - name: "username-to-login"
+              protocol: "openid-connect"
+              protocolMapper: "oidc-usermodel-property-mapper"
+              consentRequired: false
+              config:
+                user.attribute: "username"
+                claim.name: "username"
+                jsonType.label: "String"
+                id.token.claim: "true"
+                access.token.claim: "true"
+                userinfo.token.claim: "true"
+        validate_certs: "{{ validate_ssl_certs | bool }}"
+        status_code: [201, 409]
+      when: existing_client.json | length == 0
+
+    - name: "[EN] Fetch client internal UUID / [ES] Obtener UUID interno del cliente"
+      ansible.builtin.uri:
+        url: "{{ keycloak_url }}/admin/realms/{{ keycloak_realm }}/clients?clientId={{ service_client_id }}"
+        method: GET
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        validate_certs: "{{ validate_ssl_certs | bool }}"
+        status_code: 200
+      register: client_info
+
+    - name: "[EN] Retrieve Client Secret / [ES] Obtener Client Secret"
+      ansible.builtin.uri:
+        url: "{{ keycloak_url }}/admin/realms/{{ keycloak_realm }}/clients/{{ client_info.json[0].id }}/client-secret"
+        method: GET
+        headers:
+          Authorization: "Bearer {{ kc_token.json.access_token }}"
+        validate_certs: "{{ validate_ssl_certs | bool }}"
+        status_code: 200
+      register: client_secret
+
+    - name: "[EN] Display SP Configuration Summary / [ES] Mostrar resumen para configurar el servicio"
+      ansible.builtin.debug:
+        msg:
+          - "================================================================="
+          - "Client ID          : {{ service_client_id }}"
+          - "Client Secret      : {{ client_secret.json.value }}"
+          - "Authorize URL      : {{ keycloak_url }}/realms/{{ keycloak_realm }}/protocol/openid-connect/auth"
+          - "Access Token URL   : {{ keycloak_url }}/realms/{{ keycloak_realm }}/protocol/openid-connect/token"
+          - "Userinfo URL       : {{ keycloak_url }}/realms/{{ keycloak_realm }}/protocol/openid-connect/userinfo"
+          - "Redirect URI       : {{ service_redirect_uri }}"
+          - "Recommended Scope  : openid profile email"
+          - "================================================================="
