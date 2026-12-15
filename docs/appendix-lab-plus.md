@@ -91,3 +91,10 @@ Integración de gestión de servicios IT (ITSM) articulada con **Zabbix (`MON01`
 3. **`docs/plus-03-siem-edr/`**: Despliegue de **Wazuh SIEM/EDR** (`SIEM01`), Sysmon en endpoints y *authenticated scans* en OpenVAS (`SEC01`).
 4. **`docs/plus-04-itsm-and-ops/`**: Operaciones IT con **GLPI**, **BookStack**, **GoAlert** y **Uptime Kuma** (`ITSM01`) integrados a Zabbix (`MON01`).
 5. **`docs/plus-05-soar-tip-ai/`**: Automatización SOC con **Shuffle**, **TheHive**, **MISP** y **Ollama (Llama 3)** (`SOAR01`).
+
+---
+
+## Bitácora de Ejecución — Stage 5 (`docs/plus-05-soar-tip-ai/`)
+
+* **Motor SOAR desplegado (`n8n` en `LINUX01`):** Implementado en `http://linux01.corp.marcelolab.local:5678` mediante playbook reproducible de Ansible (`ansible/soar/deploy_n8n.yaml`) y definición declarativa en `services/n8n/compose.yaml` (con persistencia SQLite en `/opt/n8n/data`, llave `N8N_ENCRYPTION_KEY` autogenerada y límite de memoria de `1024 MB`).
+* **Integración ITSM (`GLPI REST API`):** Habilitación de API REST en `http://linux01.corp.marcelolab.local:8080/apirest.php` para automatizar la apertura de tickets desde alertas de seguridad (`Wazuh SIEM01`) y disponibilidad (`Zabbix MON01` / `Uptime Kuma`).

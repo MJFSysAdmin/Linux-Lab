@@ -119,3 +119,9 @@ Quick reference of key terminology, naming conventions, and architectural concep
 * **`stderr` Noise Injection on PSRP:** Behavior in OpenSSH 9.9+/10.x where warnings printed to `stderr` (such as non-post-quantum key exchange notices) corrupt the initial PSRP XML handshake, causing `The SSH transport process has abruptly terminated`. Mitigated with `-Options @{ LogLevel = 'ERROR' }`.
 * **Snap Confinement vs. Native `.deb`:** Filesystem isolation enforced by `snapd` on Ubuntu that prevents `pwsh` from reading Kerberos tickets in `/tmp/krb5cc_<uid>` or invoking `/usr/bin/ssh`. Requires native installation via Microsoft's `.deb` repository.
 * **Kerberos TGT (Ticket Granting Ticket) & Preauthentication:** Initial ticket issued by the KDC (`krbtgt/REALM`) after validating user identity (`kinit` or `sssd`). GSSAPI errors (`Minor Status 100006` / `100007`) when passing explicit credentials are resolved by authenticating directly against the system's cached ticket (`-Authentication Kerberos`).
+
+## Application Architecture & Integration
+
+* **REST API (Application Programming Interface — Representational State Transfer):** System-to-system communication interface built on standard HTTP. It allows an external application (such as n8n) to query, create, update, or delete resources on another platform (such as GLPI) using dedicated URLs (*endpoints*), HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`), authentication headers, and structured JSON payloads without requiring a graphical interface.
+* **Endpoint:** Specific URL path exposed by a REST API that identifies a concrete resource or operation within the service (for example, `/apirest.php/Ticket` in GLPI).
+* **Payload (JSON):** Structured key-value text data block (`JavaScript Object Notation`) transmitted inside the body of an HTTP request or webhook to exchange information between systems.
