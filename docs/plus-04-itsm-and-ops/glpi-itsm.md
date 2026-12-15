@@ -77,3 +77,45 @@ sudo docker exec -u www-data glpi php /var/www/html/glpi/bin/console ldap:synchr
 - **Creación de ticket de prueba:** `Ticket 00001 Marcelolab` generado desde el portal de autoservicio.
 
 ![Evidencia Ticket 00001 GLPI](glpi-ticket-evidence.png)
+
+## Integración SSO: GLPI (`LINUX01`) ↔ Keycloak (`IAM01`) ↔ Active Directory (`DC01`)
+
+### Arquitectura del flujo
+- **Identity Provider (IdP):** Keycloak en `IAM01` (`10.10.30.30` / `https://sso.corp.marcelolab.local`)
+- **Realm:** `marcelolab-corp`
+- **Directorio de identidades:** Active Directory `DC01` (`10.10.10.10`, `corp.marcelolab.local`)
+- **Service Provider (SP):** GLPI `12.0.3` en Docker sobre `LINUX01` (`http://192.168.0.51:8080`)
+- **Plugin GLPI:** `singlesignon` (`v2.1.1`)
+
+### 1. Federación LDAP en Keycloak (`User federation → LDAP`)
+- **Connection URL:** `ldap://10.10.10.10:389`
+- **Bind DN:** `svc_glpi@corp.marcelolab.local`
+- **Edit mode:** `READ_ONLY`
+- **Users DN:** `DC=corp,DC=marcelolab,DC=local`
+- **Username LDAP attribute:** `sAMAccountName`
+- **RDN / UUID:** `cn` / `objectGUID`
+- **User object classes:** `person, organizationalPerson, user`
+- **Search scope:** `Subtree`
+- **Sync:** `18 users added, 0 users updated, 0 users removed, 0 users failed.`
+
+### 2. Cliente OIDC en Keycloak (`Clients → glpi-itsm`)
+- **Client ID:** `glpi-itsm` (Confidential, Standard flow)
+- **Root URL / Web origins:** `http://192.168.0.51:8080`
+- **Valid redirect URIs:** `http://192.168.0.51:8080/plugins/singlesignon/front/callback.php/provider/1`
+
+### 3. Proveedor en GLPI (`Setup → Single Sign-on`)
+- **Name:** `Keycloak SSO` (`Generic` / `OpenID Connect`)
+- **Scope:** `openid profile email`
+- **Authorize URL:** `https://sso.corp.marcelolab.local/realms/marcelolab-corp/protocol/openid-connect/auth`
+- **Access Token URL:** `https://sso.corp.marcelolab.local/realms/marcelolab-corp/protocol/openid-connect/token`
+- **Resource Owner Details URL:** `https://sso.corp.marcelolab.local/realms/marcelolab-corp/protocol/openid-connect/userinfo`
+- **Resource Owner Authorization:** `Authorization: Bearer <token>`
+- **SSL verify host / peer:** `Off` (lab con certificado autofirmado)
+- **Use Email as Login:** `Off`
+
+### Notas de troubleshooting
+- **`Invalid parameter: redirect_uri`:** `singlesignon v2.1.1` agrega `/provider/1` al callback.
+- **`The login is not valid. Unable to add user.`:**
+  - Cargar `E-mail` en AD (`DC01`) y sincronizar en Keycloak.
+  - Agregar mapper **User Property** `username → username` (`Add to userinfo: On`) en `glpi-itsm-dedicated`.
+  - Dejar `Allow automatic registration` en `Off` para usuarios ya importados por LDAP.
