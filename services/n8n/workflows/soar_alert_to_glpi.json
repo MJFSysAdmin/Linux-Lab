@@ -1,0 +1,134 @@
+{
+  "name": "SOAR - Security & Ops Alert to GLPI Incident",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "soar-alert-to-glpi",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-trigger-01",
+      "name": "Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "soar-alert-to-glpi"
+    },
+    {
+      "parameters": {
+        "url": "http://192.168.0.51:8080/apirest.php/initSession",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "App-Token",
+              "value": "REPLACE_WITH_GLPI_APP_TOKEN"
+            },
+            {
+              "name": "Authorization",
+              "value": "user_token REPLACE_WITH_GLPI_USER_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "glpi-init-session-02",
+      "name": "GLPI - Init Session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.0.51:8080/apirest.php/Ticket",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "App-Token",
+              "value": "REPLACE_WITH_GLPI_APP_TOKEN"
+            },
+            {
+              "name": "Session-Token",
+              "value": "={{ $json.session_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"name\": \"[SOAR - {{ $('Alert Webhook').item.json.body.source || 'SIEM/MON' }}] {{ $('Alert Webhook').item.json.body.title }}\",\n    \"content\": \"<b>Origen:</b> {{ $('Alert Webhook').item.json.body.source || 'Automated Alert' }}<br><b>Host afectado:</b> {{ $('Alert Webhook').item.json.body.host }}<br><b>Severidad:</b> {{ $('Alert Webhook').item.json.body.severity }}<br><b>Detalle:</b> {{ $('Alert Webhook').item.json.body.description }}\",\n    \"urgency\": {{ $('Alert Webhook').item.json.body.urgency || 4 }},\n    \"impact\": {{ $('Alert Webhook').item.json.body.impact || 4 }},\n    \"type\": 1\n  }\n}",
+        "options": {}
+      },
+      "id": "glpi-create-ticket-03",
+      "name": "GLPI - Create Incident Ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://192.168.0.51:8080/apirest.php/killSession",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "App-Token",
+              "value": "REPLACE_WITH_GLPI_APP_TOKEN"
+            },
+            {
+              "name": "Session-Token",
+              "value": "={{ $('GLPI - Init Session').item.json.session_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "glpi-kill-session-04",
+      "name": "GLPI - Kill Session",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 300]
+    }
+  ],
+  "connections": {
+    "Alert Webhook": {
+      "main": [
+        [
+          {
+            "node": "GLPI - Init Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GLPI - Init Session": {
+      "main": [
+        [
+          {
+            "node": "GLPI - Create Incident Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GLPI - Create Incident Ticket": {
+      "main": [
+        [
+          {
+            "node": "GLPI - Kill Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
