@@ -43,3 +43,16 @@ Because `LINUX01` (`192.168.0.51`) sits on the physical/bridged LAN while core i
 
 * **Incidente Creado Automáticamente en GLPI por `soar-bot`:**  
   ![Ticket generado automáticamente en GLPI](./plus-05-glpi-ticket.png)
+
+---
+
+## Evidencias del Pipeline SOAR (`n8n` → `GLPI`)
+
+* **Arquitectura del Workflow (`n8n`):**  
+  ![Workflow SOAR en n8n](./plus-05-n8n-workflow.png)
+
+* **Ejecución Exitosa de Extremo a Extremo (`Alert Webhook` → `Init Session` → `Create Ticket` → `Kill Session`):**  
+  ![Ejecución exitosa en n8n](./plus-05-n8n-execution.png)
+
+* **Incidente Creado Automáticamente en GLPI por `soar-bot`:**  
+  ![Ticket generado automáticamente en GLPI](./plus-05-glpi-ticket.png)
