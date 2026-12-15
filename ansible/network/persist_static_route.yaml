@@ -1,0 +1,74 @@
+---
+- name: Persistir ruta estatica y DNS interno via Netplan (Linux-Lab)
+  hosts: "{{ target_host | default('linux01') }}"
+  become: true
+
+  vars_prompt:
+    - name: target_host
+      prompt: "Host o grupo de inventario destino (ej. linux01)"
+      default: "linux01"
+      private: false
+
+    - name: interface_name
+      prompt: "Interfaz de red local (ej. eth0, ens18)"
+      default: "eth0"
+      private: false
+
+    - name: destination_cidr
+      prompt: "Subred destino en formato CIDR (ej. 10.10.10.0/24)"
+      default: "10.10.10.0/24"
+      private: false
+
+    - name: gateway_ip
+      prompt: "IP del Gateway / Router intermedio (ej. 192.168.0.147 para FW01)"
+      default: "192.168.0.147"
+      private: false
+
+    - name: internal_dns
+      prompt: "IP del servidor DNS interno (ej. 10.10.10.10 para DC01)"
+      default: "10.10.10.10"
+      private: false
+
+    - name: search_domain
+      prompt: "Dominio de busqueda DNS interno (ej. corp.marcelolab.local)"
+      default: "corp.marcelolab.local"
+      private: false
+
+  tasks:
+    - name: Deshabilitar gestion de red automatica de cloud-init
+      ansible.builtin.copy:
+        dest: /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
+        content: "network: {config: disabled}\n"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Desplegar archivo de override Netplan (99-lab-routes.yaml)
+      ansible.builtin.copy:
+        dest: /etc/netplan/99-lab-routes.yaml
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          network:
+            version: 2
+            ethernets:
+              {{ interface_name }}:
+                nameservers:
+                  addresses:
+                    - {{ internal_dns }}
+                  search:
+                    - {{ search_domain }}
+                routes:
+                  - to: {{ destination_cidr }}
+                    via: {{ gateway_ip }}
+      notify: Aplicar Netplan
+
+    - name: Validar sintaxis de Netplan antes de aplicar
+      ansible.builtin.command: netplan generate
+      changed_when: false
+
+  handlers:
+    - name: Aplicar Netplan
+      ansible.builtin.command: netplan apply
+      changed_when: true
