@@ -1,0 +1,83 @@
+---
+# Playbook: Despliegue de n8n (SOAR & Workflow Automation) en LINUX01
+#           Deploy n8n (SOAR & Workflow Automation) on LINUX01
+# Repositorio / Repository: MJFSysAdmin/Linux-Lab
+
+- name: Desplegar n8n SOAR en servidor Docker / Deploy n8n SOAR on Docker host
+  hosts: "{{ target_hosts | default('linux01.corp.marcelolab.local') }}"
+  become: true
+
+  vars_prompt:
+    - name: target_hosts
+      prompt: |
+        [?] ES: Host destino del inventario (Enter para 'linux01.corp.marcelolab.local'):
+            EN: Target inventory host (Enter for 'linux01.corp.marcelolab.local'):
+      private: false
+      default: "linux01.corp.marcelolab.local"
+
+    - name: n8n_port
+      prompt: |
+        [?] ES: Puerto HTTP de exposición en el host (Enter para 5678):
+            EN: Host HTTP exposure port (Enter for 5678):
+      private: false
+      default: "5678"
+
+  tasks:
+    - name: Crear estructura de directorios en /opt/n8n / Create directory structure in /opt/n8n
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        group: "{{ item.group }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: '/opt/n8n', owner: 'labadmin', group: 'labadmin', mode: '0755' }
+        - { path: '/opt/n8n/data', owner: '1000', group: '1000', mode: '0750' }
+        - { path: '/opt/n8n/backups', owner: 'labadmin', group: 'labadmin', mode: '0750' }
+
+    - name: Copiar compose.yaml y backup.sh hacia /opt/n8n / Copy compose.yaml and backup.sh to /opt/n8n
+      ansible.builtin.copy:
+        src: "../../services/n8n/{{ item.src }}"
+        dest: "/opt/n8n/{{ item.src }}"
+        owner: labadmin
+        group: labadmin
+        mode: "{{ item.mode }}"
+      loop:
+        - { src: 'compose.yaml', mode: '0644' }
+        - { src: '.env.example', mode: '0644' }
+        - { src: 'backup.sh', mode: '0755' }
+
+    - name: Verificar si ya existe archivo .env en /opt/n8n / Check if .env already exists in /opt/n8n
+      ansible.builtin.stat:
+        path: /opt/n8n/.env
+      register: env_file
+
+    - name: Generar clave de cifrado aleatoria (32 bytes hex) / Generate random encryption key (32 bytes hex)
+      ansible.builtin.command: openssl rand -hex 32
+      register: generated_key
+      changed_when: false
+      when: not env_file.stat.exists
+
+    - name: Crear .env productivo con clave única / Create production .env with unique key
+      ansible.builtin.copy:
+        dest: /opt/n8n/.env
+        owner: labadmin
+        group: labadmin
+        mode: '0600'
+        content: |
+          N8N_HOST={{ inventory_hostname }}
+          N8N_PORT={{ n8n_port }}
+          N8N_PROTOCOL=http
+          WEBHOOK_URL=http://{{ inventory_hostname }}:{{ n8n_port }}/
+          GENERIC_TIMEZONE=America/Argentina/Buenos_Aires
+          TZ=America/Argentina/Buenos_Aires
+          N8N_SECURE_COOKIE=false
+          N8N_ENCRYPTION_KEY={{ generated_key.stdout }}
+      when: not env_file.stat.exists
+
+    - name: Levantar contenedor n8n con Docker Compose / Start n8n container with Docker Compose
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: /opt/n8n
+      register: compose_out
+      changed_when: "'Started' in compose_out.stderr or 'Created' in compose_out.stderr"
