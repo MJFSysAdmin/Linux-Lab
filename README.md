@@ -19,7 +19,7 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 03 | Endpoint management | ✅ Complete — `MF000001` & `MF000002` WinRM & GPO verified |
 | 04 | Monitoring | ✅ Complete — Zabbix 7.0.32 (`MON01`), WinRM agents & multi-subnet auto-discovery |
 | 05 | Security / vulnerability management | ✅ Complete — `SEC01` OpenVAS (0 Critical/High), TLS 1.2+, HTTPS & RPC hardening |
-| Plus | **Lab Plus — Open Source SOC & Ops Expansion** | 🟡 In Progress — ✅ pfSense (`FW01`), ✅ Keycloak & Vault (`IAM01`), ✅ Wazuh SIEM/EDR (`SIEM01` + Zabbix `MON01`), ✅ ITSM GLPI + AD, SSO Keycloak & Uptime Kuma (`LINUX01`), ✅ SOAR Wazuh → n8n → GLPI; Pending: Local AI ([Roadmap](docs/00-Overview/roadmap.md)) |
+| Plus | **Lab Plus — Open Source SOC & Ops Expansion** | 🟡 In Progress — ✅ pfSense (`FW01`), ✅ Keycloak, Vault & Guacamole OIDC Bastion (`IAM01`), ✅ CIS Hardening (33%→42%), ✅ Wazuh SIEM/EDR (`SIEM01` + Zabbix `MON01`), ✅ ITSM GLPI + AD, SSO Keycloak & Uptime Kuma (`LINUX01`), ✅ SOAR Wazuh → n8n → GLPI; Pending: Local AI ([Roadmap](docs/00-Overview/roadmap.md)) |
 | 06 | Automation | 🟡 In Progress — Ansible SOAR deployment playbook (`deploy_n8n.yaml`) |
 | 07 | Portfolio | ⚪ Planned |
 
