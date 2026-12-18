@@ -43,9 +43,14 @@ Evaluación bajo **CIS Microsoft Windows 11 Enterprise Benchmark v1.0.0** en `SI
 
 ---
 
-## 2. Entregable B — Segmentación DMZ & Bastión Auditado (Próximo / Next)
-- VLAN DMZ dedicada en `FW01` (pfSense) con reglas *default-deny* hacia LAN (`10.10.10.0/24`) y Management.
-- Despliegue de **Apache Guacamole** federado vía OIDC contra **Keycloak (`IAM01`)** para acceso administrativo RDP/SSH sin exposición directa de puertos y con grabación de sesiones.
+## 2. Entregable B — Bastión de Acceso Privilegiado & Auditoría OIDC (Completado / Completed)
+- **Host & Reverse Proxy:** Despliegue de **Apache Guacamole 1.5.5** (`/opt/guacamole`) en `IAM01` (`10.10.30.30`) detrás de `iam-nginx` (`nginx:1.27-alpine`) bajo `https://bastion.corp.marcelolab.local/guacamole/` con certificado SAN dedicado (`bastion.crt`) y soporte WebSocket.
+- **Autenticación Federada (SSO):** Integración OpenID Connect (`guacamole-auth-sso-openid-1.5.5`) contra **Keycloak** (`https://sso.corp.marcelolab.local/realms/marcelolab-corp`, client `guacamole-bastion`), validada mediante truststore JVM personalizado (`cacerts.custom`).
+- **Autorización & Persistencia:** `PostgreSQL 16` (`guacamole_db`) con mapeo por `preferred_username` (`adm-marcef`) y contraseña local vacía para exigir autenticación federada vía IdP.
+- **Grabación y Trazabilidad de Sesiones:** Captura automática en `/srv/guacamole/recordings` (`${HISTORY_UUID}`) generada por `guacd` (`UID 1000`) con permisos compartidos `2750` (`1000:1001`) y reproducción nativa desde **Settings → History** (`RECORDING_SEARCH_PATH=/recordings`).
+- **Video Demo (SSO + Grabación de Sesión RDP):** [bastion-guacamole-sso-demo.mp4](https://github.com/MJFSysAdmin/Linux-Lab/blob/f65085ebefae548b80fab45d82d9e57326aa46c8/bastion-guacamole-sso-demo.mp4)
+
+![Guacamole Audit Playback DC01](assets/plus06-Guac-recording.png)
 
 ---
 
