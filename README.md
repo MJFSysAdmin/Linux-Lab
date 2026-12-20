@@ -19,7 +19,7 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 03 | Endpoint management | ✅ Complete — `MF000001` & `MF000002` WinRM & GPO verified |
 | 04 | Monitoring | ✅ Complete — Zabbix 7.0.32 (`MON01`), WinRM agents & multi-subnet auto-discovery |
 | 05 | Security / vulnerability management | ✅ Complete — `SEC01` OpenVAS (0 Critical/High), TLS 1.2+, HTTPS & RPC hardening |
-| Plus | **Lab Plus — Open Source SOC & Ops Expansion** | 🟡 In Progress — ✅ pfSense (`FW01`), ✅ Keycloak, Vault & Guacamole OIDC Bastion (`IAM01`), ✅ CIS Hardening (33%→42%), ✅ Wazuh SIEM/EDR (`SIEM01` + Zabbix `MON01`), ✅ ITSM GLPI + AD, SSO Keycloak & Uptime Kuma (`LINUX01`), ✅ SOAR Wazuh → n8n → GLPI; Pending: Local AI ([Roadmap](docs/00-Overview/roadmap.md)) |
+| Plus | **Lab Plus — Open Source SOC & Ops Expansion** | 🟡 In Progress — ✅ pfSense (`FW01`), ✅ Keycloak, Vault & Guacamole OIDC Bastion (`IAM01`), ✅ CIS Hardening (33%→42%), ✅ Wazuh SIEM/EDR (`SIEM01` + Zabbix `MON01`), ✅ ITSM GLPI + AD, SSO Keycloak & Uptime Kuma (`LINUX01`), ✅ SOAR Wazuh → n8n → GLPI, ✅ [WORM Backups & Backrest](docs/plus-06-infra-hardening/06-immutable-worm-backups.md) (`BACKUP01`); Pending: Local AI ([Roadmap](docs/00-Overview/roadmap.md)) |
 | 06 | Automation | 🟡 In Progress — Ansible SOAR deployment playbook (`deploy_n8n.yaml`) |
 | 07 | Portfolio | ⚪ Planned |
 
@@ -62,5 +62,3 @@ portfolio/screenshots/           # redact before committing
 * **[Diccionario Técnico (`glosario-tecnico.md`)](docs/00-Overview/glosario-tecnico.md)** — Nomenclatura, conceptos de arquitectura, automatización (Ansible), Split DNS, Sysmon/ETW y Wazuh/MITRE ATT&CK usados en el lab.
 * **[Tuning y Hardening de SIEM (`siem-tuning-and-hardening.md`)](docs/plus-03-siem-wazuh/siem-tuning-and-hardening.md)** — Configuración centralizada de `agent.conf`, despliegue de Sysmon v15.3 y validación end-to-end en `SIEM01`.
 * **[Technical Glossary — English (`glosario-tecnico-en.md`)](docs/00-Overview/glosario-tecnico-en.md)** — English mirror covering Proxmox, Ansible, Split DNS, Sysmon/ETW, Wazuh/MITRE ATT&CK, `pfSense`, `Zabbix`, and `HashiCorp Vault`.
-
-- [x] **Plus 06 — Immutable WORM Backups & Centralized Console (`BACKUP01` / `LINUX01` / `IAM01`):** MinIO S3 Object Lock (`COMPLIANCE` 7d) + append-only IAM policy, client-side AES-256 Restic backups via `systemd` timers, pre-backup PostgreSQL `pg_dumpall` hooks, Backrest web console (`:9898`), and verified DR restore drills ([Architecture & Evidence](docs/plus-06-infra-hardening/06-immutable-worm-backups.md)).
