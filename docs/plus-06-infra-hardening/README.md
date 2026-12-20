@@ -54,6 +54,10 @@ Evaluación bajo **CIS Microsoft Windows 11 Enterprise Benchmark v1.0.0** en `SI
 
 ---
 
-## 3. Entregable C — Respaldos Inmutables S3 & Vulnerability Loop (Próximo / Next)
-- Repositorio S3 con **Object Lock (WORM / Compliance Mode)** sobre MinIO en `LINUX01` + backups cifrados con `Restic` / `BorgBackup` y prueba documentada de restauración (*DR Drill*).
-- Ciclo de remediación continua de vulnerabilidades correlacionado con **Wazuh Vulnerability Detector → n8n → GLPI**.
+## 3. Entregable C — Respaldos Inmutables S3 WORM & Consola Centralizada ✅
+- **Documentación:** [`06-immutable-worm-backups.md`](06-immutable-worm-backups.md)
+- **Arquitectura:** Nodo dedicado `BACKUP01` (`10.10.50.10`, VLAN Storage `10.10.50.0/24`) con **MinIO S3 Object Lock (`COMPLIANCE` 7d)**, cifrado cliente **AES-256 Restic** (`systemd` timers), hooks `pg_dumpall` y consola web **Backrest**.
+
+## 4. Entregable D — Full-Stack Disaster Recovery Drill (`RTO` / `RPO`) ✅
+- **Documentación:** [`07-disaster-recovery-drill.md`](07-disaster-recovery-drill.md) | **Script:** [`dr-restore-iam01.sh`](../../scripts/linux/dr-restore-iam01.sh)
+- **Resultados Verificados:** Reconstrucción completa de `IAM01` (`Keycloak`, `Vault`, `Guacamole`, `PostgreSQL 16`, `Nginx TLS`) sobre `DR-TARGET01` (`10.10.50.99`) desde el snapshot WORM `cd851e73` (`3,603` archivos / `87.535 MiB`). **RTO Neto: 1m 29s (`89s`)** | **RTO Total con RCA DNS: 9m 18s (`558s`)** | **RPO: 24h**.

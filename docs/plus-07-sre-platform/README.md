@@ -1,4 +1,4 @@
-# Plus 06 — Lab Integration: SRE & Cloud-Native Platform Engineering
+# Plus 07 — Lab Integration: SRE & Cloud-Native Platform Engineering
 
 > **Idioma / Language:** Español & English
 
@@ -87,8 +87,8 @@ This phase extends the **Linux-Lab** (`corp.marcelolab.local`) hybrid enterprise
   * Root Cause Analysis (*5 Whys*).
   * Corrective and preventive action items with owner and due date.
 * **Git Evidence Paths:**
-  * `docs/plus-06-sre-platform/slo-definitions.md`
-  * `docs/plus-06-sre-platform/postmortems/PM-001-template.md`
+  * `docs/plus-07-sre-platform/slo-definitions.md`
+  * `docs/plus-07-sre-platform/postmortems/PM-001-template.md`
 
 ---
 

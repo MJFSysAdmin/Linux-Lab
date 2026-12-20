@@ -19,7 +19,9 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 03 | Endpoint management | ✅ Complete — `MF000001` & `MF000002` WinRM & GPO verified |
 | 04 | Monitoring | ✅ Complete — Zabbix 7.0.32 (`MON01`), WinRM agents & multi-subnet auto-discovery |
 | 05 | Security / vulnerability management | ✅ Complete — `SEC01` OpenVAS (0 Critical/High), TLS 1.2+, HTTPS & RPC hardening |
-| Plus | **Lab Plus — Open Source SOC & Ops Expansion** | 🟡 In Progress — ✅ pfSense (`FW01`), ✅ Keycloak, Vault & Guacamole OIDC Bastion (`IAM01`), ✅ CIS Hardening (33%→42%), ✅ Wazuh SIEM/EDR (`SIEM01` + Zabbix `MON01`), ✅ ITSM GLPI + AD, SSO Keycloak & Uptime Kuma (`LINUX01`), ✅ SOAR Wazuh → n8n → GLPI, ✅ [WORM Backups & Backrest](docs/plus-06-infra-hardening/06-immutable-worm-backups.md) (`BACKUP01`); Pending: Local AI ([Roadmap](docs/00-Overview/roadmap.md)) |
+| **Plus 01–05** | **Network Segmentation, IAM, SIEM, ITSM & SOAR** | ✅ Complete — [pfSense](docs/plus-01-network-segmentation/README.md) (`FW01`), [Keycloak/Vault/Guacamole](docs/plus-02-iam-secrets/README.md) (`IAM01`), [Wazuh](docs/plus-03-siem-wazuh/README.md) (`SIEM01`), [GLPI + Kuma](docs/plus-04-itsm-and-ops/glpi-itsm.md) (`LINUX01`), [SOAR n8n](docs/plus-05-soar-tip-ai/README.md) |
+| **Plus 06** | **Hardening, S3 WORM Backups & DR Drill** | ✅ Complete — [CIS + LAPS + gMSA (33%→42%)](docs/plus-06-infra-hardening/README.md), [WORM & Backrest](docs/plus-06-infra-hardening/06-immutable-worm-backups.md) (`BACKUP01`), [DR Drill (`RTO: 89s` / `RPO: 24h`)](docs/plus-06-infra-hardening/07-disaster-recovery-drill.md) |
+| **Plus 07** | **SRE & Cloud-Native Platform Engineering** | 🟡 Planned — [k3s, Prometheus/Grafana, Terraform IaC, CI & SLOs](docs/plus-07-sre-platform/README.md) ([Roadmap](docs/appendix-lab-plus.md)) |
 | 06 | Automation | 🟡 In Progress — Ansible SOAR deployment playbook (`deploy_n8n.yaml`) |
 | 07 | Portfolio | ⚪ Planned |
 
@@ -37,6 +39,7 @@ scripts/
   proxmox/README.md
   windows/                         # AD structure, GPOs, DHCP (PowerShell)
   linux/install-docker-ubuntu.sh   # Docker Engine from the official apt repo
+  linux/dr-restore-iam01.sh        # Automated Bare-VM DR restore (RTO: 89s)
   templates/prepare-linux-template.sh
 services/
   vaultwarden/                     # password manager: Docker + Caddy + backup script
