@@ -40,6 +40,7 @@ scripts/
   windows/                         # AD structure, GPOs, DHCP (PowerShell)
   linux/install-docker-ubuntu.sh   # Docker Engine from the official apt repo
   linux/dr-restore-iam01.sh        # Automated Bare-VM DR restore (RTO: 89s)
+  linux/dr-restore-iam01.sh        # Automated Bare-VM DR restore (RTO: 89s)
   templates/prepare-linux-template.sh
 services/
   vaultwarden/                     # password manager: Docker + Caddy + backup script
@@ -58,7 +59,9 @@ portfolio/screenshots/           # redact before committing
 * **Stage 04/05 Hardening & Verification Log:** [docs/04-Monitoring-And-Hardening/stage-04-closing-summary.md](docs/04-Monitoring-And-Hardening/stage-04-closing-summary.md)
 * **Lab Plus SOC Roadmap:** [docs/appendix-lab-plus.md](docs/appendix-lab-plus.md)
 
-![Enterprise Homelab Architecture — Phase 1](docs/assets/enterprise-homelab-phase1-linkedin.jpg)
+| Phase 1 — Core Infrastructure & Monitoring (Stages 01–05) | Phase 2 — Lab Plus: Zero-Trust SOC, SOAR & DR (Plus 01–06) |
+| :---: | :---: |
+| ![Enterprise Homelab Architecture — Phase 1](docs/assets/enterprise-homelab-phase1-linkedin.jpg) | ![Enterprise Homelab Architecture — Lab Plus](docs/assets/enterprise-homelab-phase2-plus.png) |
 
 ## 📖 Documentación de Referencia Rápida
 
