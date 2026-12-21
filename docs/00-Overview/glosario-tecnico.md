@@ -128,32 +128,6 @@ Referencia técnica y nomenclatura clave de **Infraestructura, Redes, Automatiza
 
 ---
 
-## Infraestructura como Código (IaC), Kubernetes, Observabilidad SRE y Resiliencia (Plus 06 & Plus 07)
-
-* **IaC (Infrastructure as Code):** Práctica de aprovisionar y gestionar infraestructura (VMs, redes, almacenamiento, permisos) mediante archivos declarativos versionados en Git, reemplazando la configuración manual en consolas web.
-* **Terraform (`HCL` - HashiCorp Configuration Language):** Herramienta declarativa de aprovisionamiento que compara el estado deseado definido en código (`.tf`) contra el estado real (`terraform.tfstate`) y ejecuta únicamente los cambios necesarios (`plan` → `apply`).
-* **Provider (`bpg/proxmox`):** Plugin que traduce bloques HCL de Terraform en llamadas HTTPS contra la API REST de Proxmox VE para clonar templates, configurar Cloud-Init y asignar hardware virtual.
-* **`.terraform.lock.hcl`:** Archivo de bloqueo versionado en Git que fija la versión exacta y el hash criptográfico de los *providers* para garantizar despliegues reproducibles en cualquier entorno.
-* **Privilegio Mínimo / RBAC en API (`pveum`):** Modelo de seguridad donde la automatización se autentica con un API Token dedicado (`terraform@pve!iac-token`) acotado a un rol personalizado (`TerraformProv`) propagado mediante ACLs, evitando el uso de `root@pam`.
-* **Kubernetes (`k3s`):** Distribución ligera de Kubernetes certificada por CNCF, empaquetada en un único binario con `containerd`, `CoreDNS`, `Traefik` (Ingress) y `local-path-provisioner` listos para nodos edge o laboratorios SRE.
-* **`kubeconfig`:** Archivo de credenciales y endpoints (`~/.kube/config`) que permite a `kubectl` y `helm` autenticarse remotamente contra la API del clúster (`10.10.30.60:6443`) sin iniciar sesión SSH en el nodo.
-* **Helm:** Gestor de paquetes para Kubernetes que empaqueta manifiestos complejos (Deployments, Services, CRDs, RBAC) en *Charts* parametrizables mediante archivos `values.yaml`.
-* **NodePort:** Tipo de `Service` en Kubernetes que expone una aplicación interna en un puerto estático (`30000–32767`) sobre la IP del nodo físico o virtual (ej. Grafana en `10.10.30.60:30300`).
-* **Requests vs. Limits (Gestión de Recursos):** Los *Requests* garantizan la cuota mínima de CPU/RAM que Kubernetes reserva para programar un pod; los *Limits* fijan el techo máximo (en CPU se suele omitir el *limit* para evitar *throttling* artificial, mientras que en RAM previene `OOMKill`).
-* **Prometheus:** Sistema de monitoreo basado en series temporales que recolecta métricas (*scraping*) periódicamente desde *exporters* (`node-exporter`, `kube-state-metrics`) y evalúa reglas de alerta.
-* **Grafana:** Plataforma de visualización y análisis que consulta métricas en Prometheus (u otras fuentes) para construir paneles operativos en tiempo real y correlacionar eventos de infraestructura.
-* **Alertmanager:** Componente encargado de recibir alertas disparadas por Prometheus, agruparlas, deduplicarlas, silenciarlas en ventanas de mantenimiento y enrutarlas hacia canales externos (Webhooks, `n8n`, Slack/Email).
-* **SLI (Service Level Indicator):** Métrica cuantitativa directa que mide el comportamiento real de un servicio o nodo (ej. `sli:node_memory_utilization:ratio` o tasa de reinicios de contenedores).
-* **SLO (Service Level Objective):** Objetivo de confiabilidad acordado para un SLI en una ventana de tiempo (ej. disponibilidad del 99.9%).
-* **Error Budget (Presupuesto de Error):** Margen máximo de degradación o indisponibilidad tolerable antes de violar un SLO (`100% - SLO`). Permite tomar decisiones objetivas entre lanzar nuevas funcionalidades o priorizar estabilidad.
-* **CRD / `PrometheusRule`:** *Custom Resource Definition* del Prometheus Operator que permite definir reglas de grabación (*recording rules*) y alertas SLI/SLO como objetos nativos de Kubernetes gestionados por Git.
-* **Inmutabilidad WORM (*Write Once, Read Many*):** Política de almacenamiento (implementada vía **MinIO S3 Object Lock** en modo `COMPLIANCE`) que impide modificar o eliminar respaldos durante el período de retención, incluso para cuentas administrativas o atacantes con acceso root.
-* **Restic + Backrest:** Motor de respaldo incremental cifrado en cliente (`AES-256`) y deduplicado, orquestado por `systemd timers` y auditado desde consola web.
-* **RTO (*Recovery Time Objective*) vs. RPO (*Recovery Point Objective*):** El **RTO** es el tiempo máximo tolerable para restaurar un servicio tras una caída; el **RPO** es la pérdida máxima de datos aceptable medida en tiempo desde el último backup válido.
-* **DR Drill (Simulacro de Recuperación ante Desastres):** Prueba controlada de restauración sobre un entorno aislado para validar integridad de datos, tiempos reales de recuperación (RTO) y detectar fallos de configuración antes de un incidente real.
-
----
-
 ## 9. Resiliencia, Backups Inmutables y Disaster Recovery (`MinIO` / `Restic`)
 
 | Término / Nomenclatura | Ámbito | Definición Técnica | Uso en `Linux-Lab` |
