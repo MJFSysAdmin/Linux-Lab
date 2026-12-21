@@ -12,3 +12,9 @@ id_ed25519.*
 # Screenshots must be redacted before commit (see portfolio/screenshots/README.md)
 *.docx
 .~lock.*
+
+# Terraform state & secrets
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
