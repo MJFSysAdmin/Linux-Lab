@@ -125,3 +125,29 @@ Quick reference of key terminology, naming conventions, and architectural concep
 * **REST API (Application Programming Interface — Representational State Transfer):** System-to-system communication interface built on standard HTTP. It allows an external application (such as n8n) to query, create, update, or delete resources on another platform (such as GLPI) using dedicated URLs (*endpoints*), HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`), authentication headers, and structured JSON payloads without requiring a graphical interface.
 * **Endpoint:** Specific URL path exposed by a REST API that identifies a concrete resource or operation within the service (for example, `/apirest.php/Ticket` in GLPI).
 * **Payload (JSON):** Structured key-value text data block (`JavaScript Object Notation`) transmitted inside the body of an HTTP request or webhook to exchange information between systems.
+
+---
+
+## Infrastructure as Code (IaC), Kubernetes, SRE Observability & Resilience (Plus 06 & Plus 07)
+
+* **IaC (Infrastructure as Code):** Practice of provisioning and managing infrastructure (VMs, networks, storage, permissions) through declarative configuration files version-controlled in Git, replacing manual web console setup.
+* **Terraform (`HCL` - HashiCorp Configuration Language):** Declarative provisioning tool that compares the desired state defined in code (`.tf`) against the actual state (`terraform.tfstate`) and executes only the required changes (`plan` → `apply`).
+* **Provider (`bpg/proxmox`):** Plugin that translates Terraform HCL blocks into HTTPS calls against the Proxmox VE REST API to clone templates, configure Cloud-Init, and allocate virtual hardware.
+* **`.terraform.lock.hcl`:** Dependency lock file committed to Git that pins the exact version and cryptographic hashes of providers to guarantee reproducible deployments across environments.
+* **Least Privilege / API RBAC (`pveum`):** Security model where automation authenticates using a dedicated API Token (`terraform@pve!iac-token`) scoped to a custom role (`TerraformProv`) propagated via ACLs, avoiding `root@pam` usage.
+* **Kubernetes (`k3s`):** Lightweight CNCF-certified Kubernetes distribution packaged into a single binary with `containerd`, `CoreDNS`, `Traefik` (Ingress), and `local-path-provisioner` ready for edge nodes or SRE labs.
+* **`kubeconfig`:** Credentials and cluster endpoint configuration file (`~/.kube/config`) that enables `kubectl` and `helm` to authenticate remotely against the cluster API (`10.10.30.60:6443`) without SSH access to the node.
+* **Helm:** Package manager for Kubernetes that bundles complex manifests (Deployments, Services, CRDs, RBAC) into parameterized *Charts* configured via `values.yaml` files.
+* **NodePort:** Kubernetes `Service` type that exposes an internal application on a static port (`30000–32767`) across the node's IP address (e.g., Grafana at `10.10.30.60:30300`).
+* **Requests vs. Limits (Resource Management):** *Requests* guarantee the minimum CPU/RAM quota Kubernetes reserves to schedule a pod; *Limits* enforce the upper ceiling (CPU limits are often omitted to prevent artificial throttling, while memory limits prevent `OOMKill`).
+* **Prometheus:** Time-series monitoring system that periodically scrapes metrics from exporters (`node-exporter`, `kube-state-metrics`) and evaluates alerting rules.
+* **Grafana:** Visualization and analytics platform that queries Prometheus (and other data sources) to build real-time operational dashboards and correlate infrastructure events.
+* **Alertmanager:** Component responsible for receiving alerts fired by Prometheus, grouping, deduplicating, silencing them during maintenance windows, and routing notifications to external channels (Webhooks, `n8n`, Slack/Email).
+* **SLI (Service Level Indicator):** Direct quantitative metric measuring the actual behavior of a service or node (e.g., `sli:node_memory_utilization:ratio` or container restart rate).
+* **SLO (Service Level Objective):** Agreed reliability target for an SLI over a rolling time window (e.g., 99.9% availability).
+* **Error Budget:** Maximum tolerable margin of degradation or downtime before breaching an SLO (`100% - SLO`). Enables data-driven decisions between shipping new features or prioritizing reliability work.
+* **CRD / `PrometheusRule`:** Prometheus Operator *Custom Resource Definition* that allows recording rules and SLI/SLO alerts to be defined as native Kubernetes objects managed via Git.
+* **WORM Immutability (*Write Once, Read Many*):** Storage retention policy (implemented via **MinIO S3 Object Lock** in `COMPLIANCE` mode) that prevents modifying or deleting backups during the retention window, even by administrative accounts or attackers with root access.
+* **Restic + Backrest:** Client-side encrypted (`AES-256`) and deduplicated incremental backup engine orchestrated via `systemd timers` and audited through a centralized web console.
+* **RTO (*Recovery Time Objective*) vs. RPO (*Recovery Point Objective*):** **RTO** is the maximum tolerable time to restore a service after an outage; **RPO** is the maximum acceptable data loss measured in time since the last valid backup.
+* **DR Drill (Disaster Recovery Drill):** Controlled restoration test in an isolated environment to validate data integrity, measure actual recovery times (RTO), and uncover configuration gaps prior to a real incident.
