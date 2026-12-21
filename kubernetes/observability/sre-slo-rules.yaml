@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sre-lab-slo-rules
+  namespace: monitoring
+  labels:
+    release: kube-prometheus
+spec:
+  groups:
+    - name: sre.node.sli
+      rules:
+        - record: sli:node_cpu_utilization:ratio
+          expr: 1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))
+
+        - record: sli:node_memory_utilization:ratio
+          expr: 1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)
+
+        - alert: NodeHighMemoryBurnRate
+          expr: sli:node_memory_utilization:ratio > 0.85
+          for: 5m
+          labels:
+            severity: warning
+            slo: availability-99.9
+          annotations:
+            summary: "Alto consumo de memoria en {{ $labels.instance }} (>85%)"
+            description: "Riesgo de OOMKill y consumo acelerado de Error Budget en K8S01."
+
+        - alert: KubernetesPodCrashLooping
+          expr: rate(kube_pod_container_status_restarts_total[15m]) * 60 > 0.2
+          for: 3m
+          labels:
+            severity: critical
+            slo: workload-reliability
+          annotations:
+            summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} en CrashLoopBackOff"
+            description: "El contenedor se reinicia repetidamente y degrada el SLO del servicio."
