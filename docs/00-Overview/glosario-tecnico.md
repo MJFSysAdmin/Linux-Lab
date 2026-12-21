@@ -151,3 +151,27 @@ Referencia técnica y nomenclatura clave de **Infraestructura, Redes, Automatiza
 * **Restic + Backrest:** Motor de respaldo incremental cifrado en cliente (`AES-256`) y deduplicado, orquestado por `systemd timers` y auditado desde consola web.
 * **RTO (*Recovery Time Objective*) vs. RPO (*Recovery Point Objective*):** El **RTO** es el tiempo máximo tolerable para restaurar un servicio tras una caída; el **RPO** es la pérdida máxima de datos aceptable medida en tiempo desde el último backup válido.
 * **DR Drill (Simulacro de Recuperación ante Desastres):** Prueba controlada de restauración sobre un entorno aislado para validar integridad de datos, tiempos reales de recuperación (RTO) y detectar fallos de configuración antes de un incidente real.
+
+---
+
+## 9. Resiliencia, Backups Inmutables y Disaster Recovery (`MinIO` / `Restic`)
+
+| Término / Nomenclatura | Ámbito | Definición Técnica | Uso en `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **Inmutabilidad WORM** (*Write Once, Read Many*) | `MinIO` / S3 | Política de retención que impide modificar o borrar objetos durante el plazo configurado, incluso para usuarios administrativos o `root`. | Configurada vía **S3 Object Lock** en modo `COMPLIANCE` (7 días) sobre buckets en `BACKUP01`. |
+| **Restic + Backrest** | Backup / Linux | Motor de respaldo incremental cifrado en cliente (`AES-256`) y deduplicado, orquestado por `systemd timers` y gestionado vía web. | Snapshots automatizados de bases de datos (`pg_dumpall`) y archivos en `LINUX01` e `IAM01`. |
+| **RTO vs. RPO** | Continuidad Operativa | **RTO** (*Recovery Time Objective*): tiempo máximo tolerable para restaurar servicio. **RPO** (*Recovery Point Objective*): pérdida máxima de datos tolerable en tiempo. | Métricas validadas durante los simulacros de recuperación del bloque **Plus 06**. |
+| **DR Drill** (*Disaster Recovery Drill*) | SRE / Operaciones | Prueba controlada de restauración desde cero en un entorno aislado para verificar integridad de datos, tiempos reales y brechas de configuración. | Simulacro ejecutado en **Plus 06** validando restauración completa de infraestructura y DBs. |
+
+## 10. Infraestructura como Código (IaC), Kubernetes & Observabilidad SRE
+
+| Término / Nomenclatura | Ámbito | Definición Técnica | Uso en `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **IaC** (*Infrastructure as Code*) | `Terraform` / `Proxmox` | Aprovisionamiento y gestión de infraestructura mediante archivos declarativos en Git, reemplazando cambios manuales en consola web. | Creación declarativa de la VM `K8S01` (`VMID 3060`) sobre `proxmox01` mediante código HCL. |
+| **Terraform (`HCL`) & `.terraform.lock.hcl`** | `Terraform` | Motor que compara estado deseado (`.tf`) vs. estado real (`tfstate`) y aplica cambios; el *lockfile* fija versiones y hashes de los providers. | Despliegue reproducible con `bpg/proxmox v0.69.1` autenticado por API Token (`terraform@pve!iac-token`). |
+| **Privilegio Mínimo / RBAC (`pveum`)** | Seguridad / `Proxmox` | Modelo de control de acceso que otorga únicamente los permisos estrictamente necesarios a un rol o token de automatización. | Rol personalizado `TerraformProv` propagado por ACL sobre `/` evitando el uso de `root@pam`. |
+| **Kubernetes (`k3s`)** | Orquestación | Distribución ligera de Kubernetes certificada por CNCF empaquetada en un binario único con `containerd`, `CoreDNS`, `Traefik` y almacenamiento local. | Clúster single-node desplegado en `K8S01` (`10.10.30.60`, VLAN 30) para cargas SRE y telemetría. |
+| **`kubeconfig` & `Helm`** | `Kubernetes` | `kubeconfig` guarda credenciales API para gestión remota; **Helm** gestiona despliegues complejos mediante *Charts* parametrizados con `values.yaml`. | Administración remota desde Ubuntu (`kubectl` / `helm`) y despliegue de `kube-prometheus-stack`. |
+| **`NodePort` & Requests/Limits** | `Kubernetes` | `NodePort` expone servicios en un puerto estático (`30000–32767`) del nodo; *Requests* reservan recursos mínimos y *Limits* fijan techo (`OOMKill`). | Grafana expuesto en `10.10.30.60:30300` con cuotas ajustadas a los 8 GB de RAM de `K8S01`. |
+| **Prometheus, Grafana & Alertmanager** | Observabilidad | **Prometheus** recolecta métricas de series temporales; **Grafana** las visualiza en dashboards; **Alertmanager** enruta alertas hacia webhooks. | Stack desplegado en el namespace `monitoring` vigilando nodo y pods en tiempo real. |
+| **SLI, SLO & Error Budget** | SRE | **SLI**: métrica real de servicio; **SLO**: objetivo de confiabilidad acordado (`99.9%`); **Error Budget**: margen tolerable de fallo antes de violar el SLO. | Definidos mediante reglas nativas `PrometheusRule` (`sre-lab-slo-rules`) cargadas por el Operator. |
