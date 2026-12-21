@@ -109,23 +109,16 @@ Quick reference of key terminology, naming conventions, and architectural concep
 | **Secrets Management** | `HashiCorp Vault` | Encrypted, centralized storage for passwords, tokens, API keys, and certificates—avoiding plaintext credentials in scripts or Git repos. | Protecting operational secrets and lab credentials on `IAM01`. |
 | **Seal / Unseal** | `HashiCorp Vault` | Security mechanism: on startup, `Vault` starts *sealed* (unable to decrypt data). *Unseal* keys are required to reconstruct the master key in memory. | Post-reboot startup procedure on `IAM01`. |
 | **Secret Engine (KV)** | `HashiCorp Vault` | Plugin that stores or dynamically generates secrets. **KV (Key-Value)** is the most common for versioned key/value pairs. | Storing admin credentials, service secrets, or playbook variables. |
-| **Policies (HCL) & Tokens** | `HashiCorp Vault` | *HCL* (*HashiCorp Configuration Language*): declarative syntax defining *Least Privilege* permissions bound to tokens or roles. | Restricting which scripts or usuarios can read specific secret paths. |
+| **Policies (HCL) & Tokens** | `HashiCorp Vault` | *HCL* (*HashiCorp Configuration Language*): declarative syntax defining *Least Privilege* permissions bound to tokens or roles. | Restricting which scripts or users can read specific secret paths. |
 
-## PowerShell Remoting & OpenSSH Interoperability
+## 8.1. PowerShell Remoting & OpenSSH Interoperability (`PSRP`)
 
-* **PSRP (PowerShell Remoting Protocol):** XML-based application-layer protocol used by PowerShell for interactive sessions and remote execution (`New-PSSession` / `Enter-PSSession`). It can be transported over WinRM (HTTP/HTTPS) or over OpenSSH `stdin`/`stdout` (`-sshs`).
-* **SSH Subsystem (`Subsystem powershell`):** Directive in `sshd_config` mapping the logical name `powershell` to an executable (`pwsh.exe -sshs -NoLogo`). On OpenSSH for Windows, it requires 8.3 short paths (`C:/Progra~1/...`) to prevent space-parsing failures in `CreateProcess`.
-* **UTF-8 without BOM (Byte Order Mark):** Text encoding that omits the leading three-byte signature (`EF BB BF`). On Windows, legacy cmdlets like `Out-File -Encoding UTF8` include a BOM by default, breaking `sshd_config` parsing in `sshd.exe`. Prevented using `[System.Text.UTF8Encoding]::new($false)`.
-* **`stderr` Noise Injection on PSRP:** Behavior in OpenSSH 9.9+/10.x where warnings printed to `stderr` (such as non-post-quantum key exchange notices) corrupt the initial PSRP XML handshake, causing `The SSH transport process has abruptly terminated`. Mitigated with `-Options @{ LogLevel = 'ERROR' }`.
-* **Snap Confinement vs. Native `.deb`:** Filesystem isolation enforced by `snapd` on Ubuntu that prevents `pwsh` from reading Kerberos tickets in `/tmp/krb5cc_<uid>` or invoking `/usr/bin/ssh`. Requires native installation via Microsoft's `.deb` repository.
-* **Kerberos TGT (Ticket Granting Ticket) & Preauthentication:** Initial ticket issued by the KDC (`krbtgt/REALM`) after validating user identity (`kinit` or `sssd`). GSSAPI errors (`Minor Status 100006` / `100007`) when passing explicit credentials are resolved by authenticating directly against the system's cached ticket (`-Authentication Kerberos`).
-
-## Application Architecture & Integration
-
-* **REST API (Application Programming Interface — Representational State Transfer):** System-to-system communication interface built on standard HTTP. It allows an external application (such as n8n) to query, create, update, or delete resources on another platform (such as GLPI) using dedicated URLs (*endpoints*), HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`), authentication headers, and structured JSON payloads without requiring a graphical interface.
-* **Endpoint:** Specific URL path exposed by a REST API that identifies a concrete resource or operation within the service (for example, `/apirest.php/Ticket` in GLPI).
-* **Payload (JSON):** Structured key-value text data block (`JavaScript Object Notation`) transmitted inside the body of an HTTP request or webhook to exchange information between systems.
-
+| Term / Nomenclature | Scope | Technical Definition | Usage in `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **PSRP** (*PowerShell Remoting Protocol*) | PowerShell / SSH | XML-based application-layer protocol used by PowerShell for interactive sessions and remote execution (`New-PSSession` / `Enter-PSSession`) over WinRM or OpenSSH `stdin`/`stdout` (`-sshs`). | WinRM-less remote management from Linux workstations to Windows Server nodes (`DC01`). |
+| **SSH Subsystem** (`Subsystem powershell`) | `sshd_config` | Directive in `sshd_config` mapping the logical name `powershell` to `pwsh.exe -sshs -NoLogo`. Requires 8.3 short paths (`C:/Progra~1/...`) on Windows to prevent space-parsing failures in `CreateProcess`. | Native SSH transport enablement for Ansible and remote Windows administration. |
+| **UTF-8 without BOM** (*Byte Order Mark*) | Encoding / Windows | Text encoding omitting the leading three-byte signature (`EF BB BF`). Legacy cmdlets like `Out-File -Encoding UTF8` include a BOM by default, breaking `sshd_config` parsing in `sshd.exe`. | Clean SSH config generation using `[System.Text.UTF8Encoding]::new($false)`. |
+| **`stderr` Noise Injection on PSRP** | OpenSSH 9.9+/10.x | Behavior where warnings printed to `stderr` (such as non-post-quantum key exchange notices) corrupt the initial PSRP XML handshake (`The SSH transport process has abruptly terminated`). | Mitigated by passing `-Options @{ LogLevel = 'ERROR' }` in remote sessions. |
 ---
 
 ## 9. Resilience, Immutable Backups & Disaster Recovery (`MinIO` / `Restic`)
