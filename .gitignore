@@ -18,3 +18,11 @@ id_ed25519.*
 *.tfstate.*
 .terraform/
 terraform.tfvars
+
+# Terraform state, providers cache and sensitive tfvars
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
