@@ -37,3 +37,23 @@ Registro paso a paso de comandos, decisiones de arquitectura y validaciones ejec
 * **Estado del Paso 3:** ✅ Completado (`FGT-LAB01` operativo, licenciado y con presupuesto libre de 1 interfaz, 2 rutas y 3 políticas).
 - **Túnel IPSec Site-to-Site (`FGT-LAB01` ↔ `AWS-SIM01` / `172.31.0.0/16`):** Se desplegó el gateway VPN `aws-vgw-ipsec` (`strongSwan` sobre Docker en `10.10.30.70` con `auto=start`, interfaz dummy `vpc-gw0` en `172.31.0.1/16`, `rp_filter=0` y reglas XFRM en `DOCKER-USER`) y su contraparte `aws-vpn` en `FGT-LAB01` (`port2` en `10.10.30.254/24` como concentrador VPN dedicado coexistiendo con pfSense en `10.10.30.1`) calibrada al cifrado *low-encryption* de la licencia `FGVMEV` (`des-sha1`, DH Group 2, IKEv1 PSK, `npu-offload disable`). Se validó estado `UP` (`selectors: 1/1`) y conectividad ICMP end-to-end desde `10.10.30.30` hacia `172.31.0.1` (`0% packet loss`, `ttl=63`).
 - **Estado del Paso 4:** ✅ Completado (conectividad híbrida LAN-Lab ↔ AWS VPC operativa).
+
+---
+
+## Paso 5 — Persistencia de Enrutamiento, Hardening Granular y Observabilidad Híbrida
+
+- **Objetivo:** Garantizar la persistencia del enrutamiento estático en los nodos Linux de VLAN 30, desplegar un workload privado dentro de la VPC simulada (`172.31.1.10:8080`), restringir las políticas de `FGT-LAB01` bajo el principio de mínimo privilegio y monitorear continuamente el túnel IPSec desde Kubernetes (`k8s01`).
+- **Persistencia de ruta estática (`10.10.30.30` y `10.10.30.60` $\rightarrow$ `FGT-LAB01`):**
+  - *Problema resuelto:* Los nodos Ubuntu tenían `10.10.30.1` (`pfSense`) como *default gateway*, por lo que sin una ruta específica enviaban el tráfico destinado a `172.31.0.0/16` hacia Internet/pfSense en lugar de hacia el concentrador VPN (`10.10.30.254`). Además, `cloud-init` sobreescribía Netplan al reiniciar.
+  - *Acción ejecutada:* Se creó `/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg` (`network: {config: disabled}`) y se agregó `172.31.0.0/16 via 10.10.30.254` en `/etc/netplan/50-cloud-init.yaml` aplicado con `netplan apply` en el host cliente (`10.10.30.30`) y en el nodo Kubernetes (`10.10.30.60`).
+- **Workload privado en VPC (`AWS-SIM01` — `10.10.30.70` / `vpc-gw0`):**
+  - *Acción ejecutada:* Se asignó la IP secundaria `172.31.1.10/16` a la interfaz dummy `vpc-gw0` y se levantó el contenedor `aws-internal-app` (`python:3.12-alpine` con `--network host`) escuchando en `172.31.1.10:8080` y respondiendo `{"service": "aws-vpc-internal-api", "vpc_cidr": "172.31.0.0/16", "status": "healthy"}`.
+  - *Flujo de red:* `10.10.30.30` (HTTP GET) $\rightarrow$ `10.10.30.254` (`FGT-LAB01 port2`) $\rightarrow$ encapsulación IPSec ESP (`aws-vpn`) $\rightarrow$ `10.10.30.70` (`aws-vgw-ipsec` desencapsula XFRM) $\rightarrow$ `172.31.1.10:8080`.
+- **Hardening de mínimo privilegio en FortiGate (`FGT-LAB01` — `192.168.0.250`):**
+  - *Acción ejecutada:* Se creó el servicio personalizado `TCP-8080` (`config firewall service custom`) y se actualizó la política `ID 1` (`VLAN30-to-AWS-VPC`) reemplazando `service "ALL"` por `set service "PING" "TCP-8080"` con `set logtraffic all` en las políticas `1` y `2`.
+  - *Validación (`10.10.30.30` $\rightarrow$ `172.31.1.10`):* `curl http://172.31.1.10:8080` devuelve `200 OK` (`healthy`), mientras que `nc -zv -w 3 172.31.1.10 22` expira por *timeout* al ser descartado (`DROP`) por la política implícita de `FGT-LAB01` antes de entrar al túnel IPSec.
+- **Observabilidad Híbrida (`k8s01` `10.10.30.60` $\rightarrow$ `AWS-SIM01` `172.31.1.10:8080`):**
+  - *Artefacto creado:* `docs/plus-08-hybrid-cloud/aws-vpc-hybrid-observability.yaml`
+  - *Componentes desplegados en namespace `monitoring`:* `Deployment` + `Service` `blackbox-exporter` (`prom/blackbox-exporter:v0.25.0`), `ServiceMonitor` `aws-vpc-hybrid-probe` (sondeo HTTP cada `15s` hacia `http://172.31.1.10:8080`) y `PrometheusRule` `aws-vpn-tunnel-alerts` (alerta crítica `AwsVpcTunnelDown` si `probe_success == 0` durante `1m`).
+  - *Validación:* Consulta a la API de Prometheus (`/api/v1/query?query=probe_success`) confirmando `probe_success = 1` en tiempo real a través del túnel IPSec.
+- **Estado del Paso 5:** ✅ Completado (enrutamiento persistente, firewall endurecido y monitoreo activo en Prometheus).
