@@ -21,7 +21,8 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 05 | Security / vulnerability management | ✅ Complete — `SEC01` OpenVAS (0 Critical/High), TLS 1.2+, HTTPS & RPC hardening |
 | **Plus 01–05** | **Network Segmentation, IAM, SIEM, ITSM & SOAR** | ✅ Complete — [pfSense](docs/plus-01-network-segmentation/README.md) (`FW01`), [Keycloak/Vault/Guacamole](docs/plus-02-iam-secrets/README.md) (`IAM01`), [Wazuh](docs/plus-03-siem-wazuh/README.md) (`SIEM01`), [GLPI + Kuma](docs/plus-04-itsm-and-ops/glpi-itsm.md) (`LINUX01`), [SOAR n8n](docs/plus-05-soar-tip-ai/README.md) |
 | **Plus 06** | **Hardening, S3 WORM Backups & DR Drill** | ✅ Complete — [CIS + LAPS + gMSA (33%→42%)](docs/plus-06-infra-hardening/README.md), [WORM & Backrest](docs/plus-06-infra-hardening/06-immutable-worm-backups.md) (`BACKUP01`), [DR Drill (`RTO: 89s` / `RPO: 24h`)](docs/plus-06-infra-hardening/07-disaster-recovery-drill.md) |
-| **Plus 07** | **SRE & Cloud-Native Platform Engineering** | 🟡 Planned — [k3s, Prometheus/Grafana, Terraform IaC, CI & SLOs](docs/plus-07-sre-platform/README.md) ([Roadmap](docs/appendix-lab-plus.md)) |
+| **Plus 07** | **SRE & Cloud-Native Platform Engineering** | ✅ Complete — [k3s](docs/plus-07-sre-platform/README.md) (`K8S01`), Prometheus/Grafana, SLI/SLO, Alertmanager → `n8n` → `GLPI` & GitHub Actions DevSecOps CI |
+| **Plus 08** | **Hybrid Cloud & Perimeter Security (Lab ++)** | 🟡 Planned — [AWS LocalStack + Terraform](docs/plus-08-hybrid-cloud/README.md) (`AWS-SIM01`) & FortiGate NGFW (`FGT-LAB01`) ([Roadmap](docs/appendix-lab-plus.md)) |
 | 06 | Automation | 🟡 In Progress — Ansible SOAR deployment playbook (`deploy_n8n.yaml`) |
 | 07 | Portfolio | ⚪ Planned |
 

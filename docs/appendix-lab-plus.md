@@ -23,6 +23,8 @@ Este apéndice consolida las principales herramientas **Free / Open Source** equ
 | **Incident & Case Management** | ServiceNow, Jira | **TheHive, Zammad** | Gestión estructurada de alertas, investigación de casos y seguimiento de incidentes. |
 | **Metrics, Alerting & Dashboards** | PagerDuty, Slack | **Prometheus, Grafana** | Visualización de métricas operativas/SOC y enrutamiento de alertas multicanal. |
 | **LLM & AI Agents Integration** | ChatGPT, Gemini | **Llama 3 (vía Ollama), OpenAI (vía API)** | Asistentes locales o por API para triaje de alertas, resumen de reportes y soporte a decisiones. |
+| **Public Cloud Simulation (AWS)** | AWS (VPC, EC2, S3, IAM, Lambda) | **LocalStack + Terraform** | Emulación local de APIs de AWS (`:4566`) para validar despliegues IaC multi-entorno sin costos de nube. |
+| **Next-Gen Firewall (NGFW)** | Palo Alto / Cisco Firepower | **FortiGate VM (KVM Eval)** | Inspección perimetral, políticas UTM, segmentación VLAN y envío de logs Syslog al SIEM/SOAR. |
 
 ---
 
@@ -71,19 +73,6 @@ Integración de gestión de servicios IT (ITSM) articulada con **Zabbix (`MON01`
 
 ---
 
-## Módulo Complementario: ITSM, CMDB & Service Operations (Sin Redundancias)
-
-Integración de gestión de servicios IT (ITSM) articulada con **Zabbix (`MON01`)**, **Active Directory (`DC01`)** y el stack **SOC/SOAR** (descartando herramientas ya cubiertas como monitoreo base o motores de automatización duplicados):
-
-| Dominio | Referencia Comercial | Solución Open Source (`Lab Plus`) | Integración en `corp.marcelolab.local` |
-| :--- | :--- | :--- | :--- |
-| **ITSM Suite, CMDB & IT Assets** | ServiceNow / BMC Helix / Asset Panda | **GLPI** (+ GLPI Agent) | Gestión de Incidentes, Problemas, Cambios, SLAs e inventario CMDB desplegado por GPO en endpoints Windows 11, con creación automática de tickets desde **Zabbix (`MON01`)**. |
-| **Knowledge Management** | Confluence | **BookStack** | Base de conocimiento interna para runbooks operativos, arquitectura y procedimientos de contingencia. |
-| **On-Call & Escalation** | PagerDuty | **GoAlert** | Guardias y escalamiento automático de alertas críticas provenientes de **Zabbix** y **Wazuh SIEM**. |
-| **Status Pages & TLS Check** | Atlassian Statuspage | **Uptime Kuma** | Monitoreo liviano de disponibilidad de servicios y alerta temprana de expiración de certificados X.509 internos. |
-
----
-
 ## Plan de Ejecución por Stages (`Lab Plus`)
 
 1. **`docs/plus-01-network-segmentation/`**: Segmentación de red con **pfSense** (`FW01`) y aislamiento por VLANs en `proxmox01`.
@@ -98,3 +87,16 @@ Integración de gestión de servicios IT (ITSM) articulada con **Zabbix (`MON01`
 
 * **Motor SOAR desplegado (`n8n` en `LINUX01`):** Implementado en `http://linux01.corp.marcelolab.local:5678` mediante playbook reproducible de Ansible (`ansible/soar/deploy_n8n.yaml`) y definición declarativa en `services/n8n/compose.yaml` (con persistencia SQLite en `/opt/n8n/data`, llave `N8N_ENCRYPTION_KEY` autogenerada y límite de memoria de `1024 MB`).
 * **Integración ITSM (`GLPI REST API`):** Habilitación de API REST en `http://linux01.corp.marcelolab.local:8080/apirest.php` para automatizar la apertura de tickets desde alertas de seguridad (`Wazuh SIEM01`) y disponibilidad (`Zabbix MON01` / `Uptime Kuma`).
+
+6. **`docs/plus-06-infra-hardening/`** *(✅ Completado)*: Hardening CIS/LAPS/gMSA, backups inmutables S3 WORM con Backrest (`BACKUP01`) y simulacro de Disaster Recovery (`RTO: 89s` / `RPO: 24h`).
+7. **`docs/plus-07-sre-platform/`** *(✅ Completado)*: Clúster Kubernetes `k3s` (`K8S01` en `10.10.30.60`), `kube-prometheus-stack`, reglas SLI/SLO, puente Alertmanager → `n8n` → `GLPI` y pipeline DevSecOps en GitHub Actions (`Terraform Validate` + `Trivy`).
+8. **`docs/plus-08-hybrid-cloud/`** *(🟡 Planificado — Lab ++)*: Simulación híbrida AWS con **LocalStack + Terraform (`AWS-SIM01`)** y perímetro empresarial con **FortiGate NGFW (`FGT-LAB01`)** sobre `proxmox01`.
+
+---
+
+## Bitácora de Ejecución — Stages 6, 7 y Plan 8 (Lab ++)
+
+- **Stage 7 (`K8S01` — SRE, SOAR & DevSecOps CI):** Despliegue de control-plane `k3s` (`v1.37.4+k3s1`) sobre Ubuntu 26.04.1 LTS mediante Terraform en `proxmox01`, stack de observabilidad `kube-prometheus-stack`, enrutamiento de alertas críticas hacia el webhook de `n8n` (`http://192.168.0.51:5678/webhook/soar-alert-to-glpi`) con triaje IA y apertura automática de incidentes en GLPI, más validación continua de IaC con Trivy en GitHub Actions.
+- **Stage 8 (`AWS-SIM01` + `FGT-LAB01` — Próximo despliegue):**
+  - **`AWS-SIM01`:** VM Ubuntu + Docker + LocalStack para aprovisionar VPC, subredes, Security Groups, instancias EC2 y buckets S3 mediante Terraform apuntando al endpoint local `http://10.10.30.70:4566`.
+  - **`FGT-LAB01`:** Appliance virtual FortiGate KVM en `proxmox01` para políticas de seguridad perimetral, NAT/VIP, VPN y reenvío de telemetría Syslog hacia `SIEM01` / `LINUX01`.
