@@ -4,22 +4,22 @@ metadata:
   name: n8n-incident-webhook
   namespace: monitoring
   labels:
-    release: prom-stack
+    release: kube-prometheus
 spec:
   route:
-    groupBy: ['alertname', 'namespace', 'severity']
+    groupBy: ["alertname", "namespace", "severity"]
     groupWait: 15s
     groupInterval: 2m
     repeatInterval: 1h
-    receiver: 'n8n-webhook-receiver'
+    receiver: "n8n-webhook-receiver"
     routes:
       - matchers:
           - name: alertname
             value: Watchdog
-        receiver: 'null-receiver'
+        receiver: "null-receiver"
   receivers:
-    - name: 'null-receiver'
-    - name: 'n8n-webhook-receiver'
+    - name: "null-receiver"
+    - name: "n8n-webhook-receiver"
       webhookConfigs:
-        - url: 'http://192.168.0.51:5678/webhook/soar-alert-to-glpi'
+        - url: "http://192.168.0.51:5678/webhook/soar-alert-to-glpi"
           sendResolved: true
