@@ -21,5 +21,5 @@ spec:
     - name: 'null-receiver'
     - name: 'n8n-webhook-receiver'
       webhookConfigs:
-        - url: 'http://192.168.0.51:5678/webhook/alertmanager-sre'
+        - url: '<TU_URL_DE_N8N>'
           sendResolved: true
