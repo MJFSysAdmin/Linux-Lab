@@ -145,3 +145,6 @@ Debido a las restricciones criptográficas de la licencia de evaluación de Fort
 1. **Conflicto de IP / ARP en Capa 2 (`10.10.30.1`):** Inicialmente `port2` de FortiGate se configuró con `10.10.30.1`, colisionando con la interfaz `net1` de `pfSense` (`VM 200`, MAC `bc:24:11:6b:9f:b4`). Mover FortiGate a `10.10.30.254` eliminó el envenenamiento ARP y garantizó simetría de flujo (`ttl=63` en ICMP).
 2. **Licencia `FGVMEV` Low-Encryption:** FortiGate VM sin licencia comercial rechaza propuestas AES-128/256 en IKE; calibrar Fase 1 y Fase 2 a `des-sha1` + `DH2` permitió levantar `selectors(total,up): 1/1`.
 3. **Desactivación de `npu-offload`:** En entornos virtualizados KVM sin ASICNP6/NP7, `set npu-offload disable` en Fase 1 es indispensable para que el kernel de FortiOS procese el cifrado/descifrado ESP en CPU.
+## Network Topology (Visual)
+
+![Network Topology](./network-topology.png)
