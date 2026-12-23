@@ -71,7 +71,16 @@ portfolio/screenshots/           # redact before committing
 | ![Hybrid Cloud Network Topology](docs/plus-08-hybrid-cloud/network-topology.png) |
 | ✅ **Status:** Operational (`IKEv1/ESP` Tunnel `UP`, `selectors 1/1`, `0% packet loss` `10.10.30.30` ↔ `172.31.0.1`) · [Architecture & Routing Doc](docs/plus-08-hybrid-cloud/arquitectura_y_topolog_a_de_red_lan_lab_fortigate_aws_vpc.md) |
 
+### Lab Plus++ — Closed-Loop Incident Response & Chaos Engineering (VPN Failover)
+
+- **Runbook & Execution Evidence:** [docs/lab-plusplus-chaos-drill.md](docs/lab-plusplus-chaos-drill.md)
+- **Video Demo (Narrated & Subtitled):** [English (`en-US`)](docs/assets/vpn-chaos-drill-demo-EN.mp4) · [Español (`es-AR`)](docs/assets/vpn-chaos-drill-demo-ES.mp4)
+- **Closed-Loop Flow:** `FortiGate (FGT-LAB01)` $\xrightarrow{\text{SNMPv2}}$ `Zabbix 7.0 (MON01)` $\xrightarrow{\text{Webhook (svc\_n8n)}}$ `n8n SOAR + AI Triage` $\xrightarrow{\text{REST API}}$ `GLPI ITSM`
+- **Validated Metrics:** End-to-end automated triage in **4.3s**, decoupled local service account (`svc_n8n`), and auto-created GLPI tickets (**#160 / #161**) with MITRE ATT&CK & remediation context.
+
 ## 📖 Documentación de Referencia Rápida
+
+- **[Chaos Drill: Closed-Loop VPN Failover (`lab-plusplus-chaos-drill.md`)](docs/lab-plusplus-chaos-drill.md)** — Prueba controlada de caída de túnel IPSec AWS, detección SNMP en Zabbix, triaje con IA en n8n (4.3s) y apertura automática de tickets en GLPI.
 
 * **[Diccionario Técnico (`glosario-tecnico.md`)](docs/00-Overview/glosario-tecnico.md)** — Nomenclatura, conceptos de arquitectura, automatización (Ansible), Split DNS, Sysmon/ETW y Wazuh/MITRE ATT&CK usados en el lab.
 * **[Tuning y Hardening de SIEM (`siem-tuning-and-hardening.md`)](docs/plus-03-siem-wazuh/siem-tuning-and-hardening.md)** — Configuración centralizada de `agent.conf`, despliegue de Sysmon v15.3 y validación end-to-end en `SIEM01`.
