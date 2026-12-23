@@ -65,6 +65,12 @@ portfolio/screenshots/           # redact before committing
 | :---: | :---: |
 | ![Enterprise Homelab Architecture — Phase 1](docs/assets/enterprise-homelab-phase1-linkedin.jpg) | ![Enterprise Homelab Architecture — Lab Plus](docs/assets/enterprise-homelab-phase2-plus.png) |
 
+| Phase 3 — Lab Plus: Hybrid Cloud & IPSec VPN (Plus 07–08) |
+| :---: |
+| **HYBRID CLOUD NETWORK TOPOLOGY** <br> `PLUS 08: FORTIGATE FGT-LAB01 ↔ AWS VPC (172.31.0.0/16)` |
+| ![Hybrid Cloud Network Topology](docs/plus-08-hybrid-cloud/network-topology.png) |
+| ✅ **Status:** Operational (`IKEv1/ESP` Tunnel `UP`, `selectors 1/1`, `0% packet loss` `10.10.30.30` ↔ `172.31.0.1`) · [Architecture & Routing Doc](docs/plus-08-hybrid-cloud/arquitectura_y_topolog_a_de_red_lan_lab_fortigate_aws_vpc.md) |
+
 ## 📖 Documentación de Referencia Rápida
 
 * **[Diccionario Técnico (`glosario-tecnico.md`)](docs/00-Overview/glosario-tecnico.md)** — Nomenclatura, conceptos de arquitectura, automatización (Ansible), Split DNS, Sysmon/ETW y Wazuh/MITRE ATT&CK usados en el lab.
