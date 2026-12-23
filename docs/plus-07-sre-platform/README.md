@@ -94,11 +94,11 @@ This phase extends the **Linux-Lab** (`corp.marcelolab.local`) hybrid enterprise
 
 ## 4. Plan de Implementación / Implementation Roadmap
 
-- [ ] **Milestone 1 — IaC Provisioning:** Define `K8S01` in Terraform against Proxmox API and run baseline Ansible bootstrap.
-- [ ] **Milestone 2 — Container Orchestration:** Deploy `k3s` on `K8S01`, integrate secrets with HashiCorp Vault, and deploy initial workload via YAML manifests.
-- [ ] **Milestone 3 — Observability & SOAR Bridge:** Deploy `Prometheus` + `Grafana` + `Blackbox Exporter` and wire *Alertmanager* webhooks into `n8n → GLPI`.
-- [ ] **Milestone 4 — CI/CD & DevSecOps Gate:** Configure automated pipeline with YAML validation and `Trivy` vulnerability scanning.
-- [ ] **Milestone 5 — Chaos Exercise & Postmortem:** Execute controlled pod/memory failure exercise, verify SLI/SLO alert trigger, and publish `PM-001` in Git.
+- [x] **Milestone 1 — IaC Provisioning:** Define `K8S01` in Terraform against Proxmox API and run baseline Ansible bootstrap.
+- [x] **Milestone 2 — Container Orchestration:** Deploy `k3s` on `K8S01`, integrate secrets with HashiCorp Vault, and deploy initial workload via YAML manifests.
+- [x] **Milestone 3 — Observability & SOAR Bridge:** Deploy `Prometheus` + `Grafana` + `Blackbox Exporter` and wire *Alertmanager* webhooks into `n8n → GLPI`.
+- [x] **Milestone 4 — CI/CD & DevSecOps Gate:** Configure automated pipeline with YAML validation and `Trivy` vulnerability scanning.
+- [x] **Milestone 5 — Chaos Exercise & Postmortem:** Execute controlled pod/memory failure exercise, verify SLI/SLO alert trigger, and publish `PM-001` in Git.
 
 ---
 
