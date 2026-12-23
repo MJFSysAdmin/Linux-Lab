@@ -111,21 +111,23 @@ Referencia técnica y nomenclatura clave de **Infraestructura, Redes, Automatiza
 | **Secret Engine (KV)** | `HashiCorp Vault` | Plugin que almacena o genera secretos. El más común es **KV (Key-Value)** para pares clave/valor versionados. | Guardar credenciales de administración, servicios o playbooks. |
 | **Policies (HCL) & Tokens** | `HashiCorp Vault` | *HCL* (*HashiCorp Configuration Language*): sintaxis declarativa para definir permisos de mínimo privilegio (*Least Privilege*) asociados a tokens o roles. | Restringir qué scripts o usuarios pueden leer rutas específicas de secretos. |
 
-## Interoperabilidad PowerShell Remoting y OpenSSH
+## 8.1. Interoperabilidad PowerShell Remoting y OpenSSH (`PSRP`)
 
-* **PSRP (PowerShell Remoting Protocol):** Protocolo de capa de aplicación basado en XML utilizado por PowerShell para sesiones interactivas y ejecución remota (`New-PSSession` / `Enter-PSSession`). Puede transportarse sobre WinRM (HTTP/HTTPS) o sobre `stdin`/`stdout` de OpenSSH (`-sshs`).
-* **Subsistema SSH (`Subsystem powershell`):** Directiva en `sshd_config` que mapea el nombre lógico `powershell` a un ejecutable (`pwsh.exe -sshs -NoLogo`). En OpenSSH para Windows requiere rutas en formato corto 8.3 (`C:/Progra~1/...`) para evitar fallos de parseo de espacios en `CreateProcess`.
-* **UTF-8 sin BOM (Byte Order Mark):** Codificación de texto que omite los tres bytes iniciales (`EF BB BF`). En Windows, cmdlets heredados como `Out-File -Encoding UTF8` agregan BOM por defecto, rompiendo el parseo de `sshd_config` en `sshd.exe`. Se evita mediante `[System.Text.UTF8Encoding]::new($false)`.
-* **Ruido en `stderr` sobre PSRP:** Comportamiento en OpenSSH 9.9+/10.x donde advertencias impresas en `stderr` (como avisos de algoritmos no post-cuánticos) interfieren con la negociación XML inicial de PSRP, causando `The SSH transport process has abruptly terminated`. Se mitiga con `-Options @{ LogLevel = 'ERROR' }`.
-* **Confinamiento Snap vs. `.deb` nativo:** Aislamiento de sistema de archivos de `snapd` en Ubuntu que impide a `pwsh` leer tickets Kerberos en `/tmp/krb5cc_<uid>` o invocar `/usr/bin/ssh`. Requiere instalación nativa vía repositorio `.deb` de Microsoft.
-* **Kerberos TGT (Ticket Granting Ticket) y Preautenticación:** Ticket inicial emitido por el KDC (`krbtgt/REALM`) tras validar la identidad del usuario (`kinit` o `sssd`). Errores GSSAPI (`Minor Status 100006` / `100007`) al pasar credenciales explícitas se resuelven autenticando directamente contra el ticket cacheado del sistema (`-Authentication Kerberos`).
+| Término / Nomenclatura | Ámbito | Definición Técnica | Uso en `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **PSRP** (*PowerShell Remoting Protocol*) | PowerShell / SSH | Protocolo de capa de aplicación basado en XML utilizado por PowerShell para sesiones interactivas y ejecución remota (`New-PSSession` / `Enter-PSSession`) sobre WinRM o OpenSSH `stdin`/`stdout` (`-sshs`). | Administración remota sin WinRM desde estaciones Linux hacia nodos Windows Server (`DC01`). |
+| **Subsistema SSH** (`Subsystem powershell`) | `sshd_config` | Directiva en `sshd_config` que mapea el nombre lógico `powershell` a `pwsh.exe -sshs -NoLogo`. En OpenSSH para Windows requiere rutas cortas 8.3 (`C:/Progra~1/...`) para evitar fallos de parseo en `CreateProcess`. | Habilitación de transporte SSH nativo para Ansible y administración remota en Windows. |
+| **UTF-8 sin BOM** (*Byte Order Mark*) | Codificación / Windows | Codificación de texto que omite los tres bytes iniciales (`EF BB BF`). Cmdlets heredados como `Out-File -Encoding UTF8` agregan BOM por defecto, rompiendo el parseo de `sshd_config` en `sshd.exe`. | Generación limpia de configuración SSH usando `[System.Text.UTF8Encoding]::new($false)`. |
+| **Ruido en `stderr` sobre PSRP** | OpenSSH 9.9+/10.x | Comportamiento donde advertencias impresas en `stderr` (avisos de algoritmos no post-cuánticos) interfieren con la negociación XML inicial de PSRP (`The SSH transport process has abruptly terminated`). | Mitigado pasando `-Options @{ LogLevel = 'ERROR' }` en las sesiones remotas. |
+| **Confinamiento Snap vs. `.deb` nativo** | Ubuntu / `pwsh` | Aislamiento de sistema de archivos de `snapd` en Ubuntu que impide a `pwsh` leer tickets Kerberos en `/tmp/krb5cc_<uid>` o invocar `/usr/bin/ssh`. | Resuelto mediante instalación nativa vía repositorio `.deb` oficial de Microsoft. |
+| **Kerberos TGT y Preautenticación** | Active Directory / GSSAPI | Ticket inicial emitido por el KDC (`krbtgt/REALM`) tras validar identidad (`kinit` o `sssd`). Errores GSSAPI (`Minor Status 100006` / `100007`) se evitan autenticando contra el ticket cacheado del sistema. | Autenticación SSO fluida desde Ubuntu hacia `DC01` mediante `-Authentication Kerberos`. |
 
-## Arquitectura e Integración de Aplicaciones
+## 8.2. Arquitectura e Integración de Aplicaciones
 
-* **API REST (Application Programming Interface — Representational State Transfer):** Interfaz de comunicación entre sistemas basada en el protocolo HTTP estándar. Permite que una aplicación externa (como n8n) consulte, cree, modifique o elimine recursos en otra plataforma (como GLPI) mediante direcciones URL específicas (*endpoints*), verbos HTTP (`GET`, `POST`, `PUT`, `DELETE`), encabezados de autenticación (*Headers*) y cargas de datos estructuradas en formato JSON, sin requerir interfaz gráfica.
-* **Endpoint:** Ruta URL específica expuesta por una API REST que identifica un recurso o acción concreta dentro del servicio (por ejemplo, `/apirest.php/Ticket` en GLPI).
-* **Payload / Carga Útil (JSON):** Bloque de datos estructurados en formato texto clave-valor (`JavaScript Object Notation`) que se envía dentro del cuerpo (*body*) de una petición HTTP o Webhook para transmitir información entre sistemas.
-
+| Término / Nomenclatura | Ámbito | Definición Técnica | Uso en `Linux-Lab` |
+| :--- | :--- | :--- | :--- |
+| **Endpoint** | Integración / APIs | Ruta URL específica expuesta por una API REST que identifica un recurso o acción concreta dentro del servicio. | Rutas `/apirest.php/initSession` y `/apirest.php/Ticket` consumidas en **GLPI**. |
+| **Payload / Carga Útil (JSON)** | Integración / Webhooks | Bloque de datos estructurados clave-valor (`JavaScript Object Notation`) enviado en el cuerpo (*body*) de una petición HTTP o Webhook. | Estructura de alertas disparada por Alertmanager hacia el webhook de `n8n`. |
 ---
 
 ## 9. Resiliencia, Backups Inmutables y Disaster Recovery (`MinIO` / `Restic`)
