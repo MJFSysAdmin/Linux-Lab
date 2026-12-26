@@ -51,3 +51,12 @@ Un **ADR** es un documento breve e inmutable que registra una decisión arquitec
 1. **Ingress (Norte -> Sur):** Entra por 10.10.30.60:<NodePort>, Cilium aplica DNAT hacia ClusterIP (10.43.x.x) y Pod (10.42.x.x).
 2. **Este-Oeste (Pod -> Pod):** Sin NetworkPolicy en prod-cde, Cilium bloquea el paquete (DROPPED) en el kernel y lo registra en Hubble.
 3. **Egress (Sur -> Norte):** Al salir hacia Internet o AWS (172.31.0.0/16), Cilium hace SNAT ocultando 10.42.x.x tras 10.10.30.60.
+
+### 4.6 Evidencia de Prueba de Segmentación PCI DSS (2026-12-26)
+- **Cluster:** k8s01 (10.10.30.60, k3s v1.37.4+k3s1, Cilium CNI + Hubble eBPF).
+- **Resultado:** Pod attacker (non-cde) resolvió DNS, pero el tráfico TCP SYN hacia payment-api (prod-cde:80) fue bloqueado en kernel:
+
+```text
+Dec 26 22:12:33.074: non-cde/attacker:46076 (ID:41558) <> prod-cde/payment-api-7bdf44b678-bgg2b:80 (ID:22920) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Dec 26 22:12:33.074: non-cde/attacker:46076 (ID:41558) <> prod-cde/payment-api-7bdf44b678-bgg2b:80 (ID:22920) Policy denied DROPPED (TCP Flags: SYN)
+```
