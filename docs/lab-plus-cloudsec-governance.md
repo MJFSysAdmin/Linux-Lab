@@ -45,3 +45,9 @@ Un **ADR** es un documento breve e inmutable que registra una decisión arquitec
 - [x] Incorporar la matriz **STRIDE** en la documentación de `Linux-Lab`.
 - [x] Crear carpeta `docs/adr/` e incluir `ADR-001-ipsec-vault-integration.md` como línea base de gobierno técnico.
 - [ ] Integrar `conftest test` en el workflow de GitHub Actions (`.github/workflows/policy-check.yml`).
+```
+
+**Resumen de Flujos:**
+1. **Ingress (Norte -> Sur):** Entra por 10.10.30.60:<NodePort>, Cilium aplica DNAT hacia ClusterIP (10.43.x.x) y Pod (10.42.x.x).
+2. **Este-Oeste (Pod -> Pod):** Sin NetworkPolicy en prod-cde, Cilium bloquea el paquete (DROPPED) en el kernel y lo registra en Hubble.
+3. **Egress (Sur -> Norte):** Al salir hacia Internet o AWS (172.31.0.0/16), Cilium hace SNAT ocultando 10.42.x.x tras 10.10.30.60.
