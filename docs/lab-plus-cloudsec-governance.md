@@ -41,23 +41,18 @@ Un **ADR** es un documento breve e inmutable que registra una decisión arquitec
 ---
 
 ## Checklist de Implementación en `MJFSysAdmin/Linux-Lab`
-- [x] Agregar carpeta `policy/` con reglas Rego (`policy/security_guardrails.rego`).
-- [x] Incorporar la matriz **STRIDE** en la documentación de `Linux-Lab`.
-- [x] Crear carpeta `docs/adr/` e incluir `ADR-001-ipsec-vault-integration.md` como línea base de gobierno técnico.
-- [ ] Integrar `conftest test` en el workflow de GitHub Actions (`.github/workflows/policy-check.yml`).
-```
 
-**Resumen de Flujos:**
-1. **Ingress (Norte -> Sur):** Entra por 10.10.30.60:<NodePort>, Cilium aplica DNAT hacia ClusterIP (10.43.x.x) y Pod (10.42.x.x).
-2. **Este-Oeste (Pod -> Pod):** Sin NetworkPolicy en prod-cde, Cilium bloquea el paquete (DROPPED) en el kernel y lo registra en Hubble.
-3. **Egress (Sur -> Norte):** Al salir hacia Internet o AWS (172.31.0.0/16), Cilium hace SNAT ocultando 10.42.x.x tras 10.10.30.60.
-
-### 4.6 Evidencia de Prueba de Segmentación PCI DSS (2026-12-26)
-- **Cluster:** k8s01 (10.10.30.60, k3s v1.37.4+k3s1, Cilium CNI + Hubble eBPF).
-- **Resultado:** Pod attacker (non-cde) resolvió DNS, pero el tráfico TCP SYN hacia payment-api (prod-cde:80) fue bloqueado en kernel:
-
-```text
-Dec 26 22:12:33.074: non-cde/attacker:46076 (ID:41558) <> prod-cde/payment-api-7bdf44b678-bgg2b:80 (ID:22920) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
-Dec 26 22:12:33.074: non-cde/attacker:46076 (ID:41558) <> prod-cde/payment-api-7bdf44b678-bgg2b:80 (ID:22920) Policy denied DROPPED (TCP Flags: SYN)
-```
+### 4.1 Red Interna k8s01 (eBPF)
+```mermaid
+flowchart TB
+FGT[FGT-LAB01 10.10.30.254]
+MON[MON01/SEC01 10.10.30.x]
+AWS[AWS VPC 172.31.0.0/16]
+NP[k8s01 NodePort :30080]
+ATT[attacker non-cde ID:41558]
+SVC[payment-api 10.43.242.66:8080]
+POD[payment-api prod-cde ID:22920]
+MON-->NP-->SVC-->POD
+ATT x--x|DROPPED eBPF|SVC
+POD-->|SNAT 10.10.30.60|FGT<-->|IPSec|AWS
 ```
