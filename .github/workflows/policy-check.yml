@@ -1,0 +1,51 @@
+name: Policy-as-Code Guardrails (OPA / Conftest)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'policy/**'
+      - 'gitops/**'
+      - '**/docker-compose*.yml'
+      - '.github/workflows/policy-check.yml'
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  conftest-guardrails:
+    name: Validate Security Guardrails
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Conftest
+        run: |
+          CONFTEST_VERSION="0.56.0"
+          wget -q "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          tar xzf "conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz"
+          sudo mv conftest /usr/local/bin/
+          conftest --version
+
+      - name: Run Rego Policies against Docker Compose files
+        run: |
+          FILES=$(find . -name "docker-compose*.yml" -not -path "./.git/*")
+          if [ -z "$FILES" ]; then
+            echo "No docker-compose*.yml found in repo. Validating baseline aws-internal-app manifest..."
+            cat << 'YAML' > /tmp/baseline-compose.yml
+          services:
+            aws-internal-app:
+              image: nginx:1.27-alpine
+              privileged: false
+              ports:
+                - "172.31.1.10:8080:80"
+              deploy:
+                resources:
+                  limits:
+                    memory: 256M
+          YAML
+            conftest test /tmp/baseline-compose.yml -p policy/
+          else
+            echo "Validating files: $FILES"
+            conftest test $FILES -p policy/
+          fi
