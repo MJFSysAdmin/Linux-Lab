@@ -60,3 +60,4 @@ Un **ADR** es un documento breve e inmutable que registra una decisión arquitec
 Dec 26 22:12:33.074: non-cde/attacker:46076 (ID:41558) <> prod-cde/payment-api-7bdf44b678-bgg2b:80 (ID:22920) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
 Dec 26 22:12:33.074: non-cde/attacker:46076 (ID:41558) <> prod-cde/payment-api-7bdf44b678-bgg2b:80 (ID:22920) Policy denied DROPPED (TCP Flags: SYN)
 ```
+```
