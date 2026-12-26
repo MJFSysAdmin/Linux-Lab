@@ -46,3 +46,23 @@ Extend the existing hybrid network topology (`FortiGate FGT-LAB01` $\leftrightar
 - **Zero Public Exposure:** No EC2 instances or databases expose public IPs; all management traffic traverses the IPSec tunnel (`FGT-LAB01`).
 - **IAM Least Privilege:** `AdministratorAccess` keys are prohibited in scripts or `n8n` credentials; every integration uses a dedicated IAM principal scoped to specific resource ARNs.
 - **AWS Budgets:** Billing alarm configured at **$1.00 USD** with proactive alerts at 50% and 80% thresholds.
+
+---
+
+## 🇺🇸 English
+
+### 1. Objective
+Evolve the current `Linux-Lab` hybrid topology (`FGT-LAB01` $\leftrightarrow$ `AWS / AWS-SIM01` via IPSec tunnel `aws-vpn`) by implementing Enterprise Cloud design standards: **Multi-VPC + Transit Gateway**, **Infrastructure as Code (Terraform + Ansible)**, layered **Zero-Trust** security, resilient **Event-Driven messaging (`SNS/SQS/Lambda`)**, unified observability, and **Disaster Recovery (DRP)** drills with measurable RTO/RPO metrics.
+
+---
+
+### 2. Implementation Summary & Deliverables
+- **Phase 1 — Hybrid Networking (Multi-VPC & TGW):** 3-tier segmentation for `VPC-PROD` (`172.31.0.0/16`: Public ALB/NAT, Private App, Isolated Private Data) interconnected with `VPC-SHARED` (`172.32.0.0/16`) and `FGT-LAB01` (`10.10.30.0/24`) via **AWS Transit Gateway (`TGW-HUB`)** with strict route isolation.
+- **Phase 2 — IaC, Zero-Trust & Event-Driven Automation:** Modular **Terraform (HCL)** provisioning (compatible with **AWS Free Tier** or **LocalStack**) feeding dynamic inventories to **Ansible** for OS hardening and **Zabbix (`MON01`) / Wazuh (`SEC01`)** agent deployment. Includes chained Security Groups, least-privilege IAM roles, **VPC Flow Logs + CloudTrail** forwarding to Wazuh, **SQS** durable event buffering, and a serverless **Dead Man's Switch** (`API Gateway` + `Lambda` + `DynamoDB` + `SNS`).
+- **Phase 3 — High Availability, Unified Grafana & DRP (`Chaos Drill #2`):** Multi-AZ **ALB** load balancing, unified hybrid dashboard on `MON01`, ransomware-proof **S3 Object Lock** backups, and a controlled failover drill measuring real **RTO/RPO** with closed-loop **Zabbix $\rightarrow$ n8n $\rightarrow$ GLPI** incident ticketing.
+
+### 3. Repository Artifacts
+1. `docs/lab-plus-aws.md`: Technical roadmap, Multi-VPC/TGW topology, and FinOps/Zero-Trust guardrails.
+2. `docs/aws-hybrid-architecture.md`: IP addressing plan, subnet matrix, and TGW/FortiGate routing tables.
+3. `terraform/aws-vpc-lab/`: Modularized IaC code (`main.tf`, `variables.tf`, `security_groups.tf`, `iam.tf`).
+4. `runbooks/drp-cloud-failover.md`: Standard Operating Procedure (SOP) and timed results for *Chaos Drill #2* (RTO/RPO + GLPI ticket evidence).
