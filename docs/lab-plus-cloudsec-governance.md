@@ -56,3 +56,12 @@ MON-->NP-->SVC-->POD
 ATT x--x|DROPPED eBPF|SVC
 POD-->|SNAT 10.10.30.60|FGT<-->|IPSec|AWS
 ```
+
+## Fase 3: GitOps & Self-Healing con ArgoCD
+
+- **Application:** `k8s01-security` (`MJFSysAdmin/Linux-Lab`, ruta `gitops/k8s01`, `recurse: true`)
+
+## Fase 3: GitOps & Self-Healing con ArgoCD
+
+- **Application:** `k8s01-security` (`MJFSysAdmin/Linux-Lab`, ruta `gitops/k8s01`, `recurse: true`)
+- **Prueba de Self-Healing:** Eliminación manual de `netpol/default-deny-all` en `prod-cde`; ArgoCD detectó el drift y la recreó automáticamente (`Synced` / `Healthy`).
