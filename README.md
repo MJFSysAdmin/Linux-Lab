@@ -24,7 +24,7 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | **Plus 07** | **SRE, CloudSec & GitOps Engineering** | ✅ Complete — [k3s](docs/plus-07-sre-platform/README.md) (`K8S01`), Prometheus/Grafana, [Cilium eBPF + Hubble + ArgoCD (`selfHeal`)](docs/lab-plus-cloudsec-governance.md), SLI/SLO, Alertmanager → `n8n` → `GLPI` & GitHub Actions CI |
 | **Lab ++** | **Hybrid Cloud (AWS) & FortiGate NGFW** | ✅ Complete — [FortiGate (`FGT-LAB01`) ↔ AWS VPC IPSec VPN & Closed-Loop Chaos Drill](docs/lab-plusplus-chaos-drill.md) (Zabbix → n8n → GLPI) |
 | **Plus 08** | **Hybrid Cloud & Perimeter Security (Lab ++)** | ✅ Complete — [FortiGate NGFW (`FGT-LAB01`) ↔ AWS VPC (`172.31.0.0/16`)](docs/plus-08-hybrid-cloud/README.md) & [AWS LocalStack IaC](docs/lab-plus-aws.md) |
-| 06 | Automation | 🟡 In Progress — Ansible SOAR deployment playbook (`deploy_n8n.yaml`) |
+| 06 | Automation | ✅ Complete — Ansible SOAR deployment playbook ([`deploy_n8n.yaml`](ansible/soar/deploy_n8n.yaml)) with Vault/idempotent `.env`, cron backups & `/healthz` check |
 | 07 | Portfolio | ⚪ Planned |
 
 ## Repository layout / Estructura

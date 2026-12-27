@@ -34,8 +34,9 @@
         - { path: '/opt/n8n', owner: 'labadmin', group: 'labadmin', mode: '0755' }
         - { path: '/opt/n8n/data', owner: '1000', group: '1000', mode: '0750' }
         - { path: '/opt/n8n/backups', owner: 'labadmin', group: 'labadmin', mode: '0750' }
+        - { path: '/opt/n8n/workflows', owner: 'labadmin', group: 'labadmin', mode: '0755' }
 
-    - name: Copiar compose.yaml y backup.sh hacia /opt/n8n / Copy compose.yaml and backup.sh to /opt/n8n
+    - name: Copiar compose.yaml, .env.example y backup.sh hacia /opt/n8n / Copy core files to /opt/n8n
       ansible.builtin.copy:
         src: "../../services/n8n/{{ item.src }}"
         dest: "/opt/n8n/{{ item.src }}"
@@ -46,6 +47,15 @@
         - { src: 'compose.yaml', mode: '0644' }
         - { src: '.env.example', mode: '0644' }
         - { src: 'backup.sh', mode: '0755' }
+      notify: Reiniciar stack n8n / Restart n8n stack
+
+    - name: Sincronizar workflows SOAR hacia /opt/n8n/workflows / Sync SOAR workflows to /opt/n8n/workflows
+      ansible.builtin.copy:
+        src: "../../services/n8n/workflows/"
+        dest: "/opt/n8n/workflows/"
+        owner: labadmin
+        group: labadmin
+        mode: '0644'
 
     - name: Verificar si ya existe archivo .env en /opt/n8n / Check if .env already exists in /opt/n8n
       ansible.builtin.stat:
@@ -56,7 +66,8 @@
       ansible.builtin.command: openssl rand -hex 32
       register: generated_key
       changed_when: false
-      when: not env_file.stat.exists
+      no_log: true
+      when: not env_file.stat.exists and vault_n8n_encryption_key is not defined
 
     - name: Crear .env productivo con clave única / Create production .env with unique key
       ansible.builtin.copy:
@@ -72,8 +83,17 @@
           GENERIC_TIMEZONE=America/Argentina/Buenos_Aires
           TZ=America/Argentina/Buenos_Aires
           N8N_SECURE_COOKIE=false
-          N8N_ENCRYPTION_KEY={{ generated_key.stdout }}
+          N8N_ENCRYPTION_KEY={{ vault_n8n_encryption_key | default(generated_key.stdout) }}
+      no_log: true
       when: not env_file.stat.exists
+
+    - name: Programar backup diario automático de n8n / Schedule daily automated n8n backup
+      ansible.builtin.cron:
+        name: "n8n SOAR daily backup"
+        user: labadmin
+        minute: "30"
+        hour: "2"
+        job: "/opt/n8n/backup.sh >> /opt/n8n/backups/backup.log 2>&1"
 
     - name: Levantar contenedor n8n con Docker Compose / Start n8n container with Docker Compose
       ansible.builtin.command:
@@ -81,3 +101,19 @@
         chdir: /opt/n8n
       register: compose_out
       changed_when: "'Started' in compose_out.stderr or 'Created' in compose_out.stderr"
+
+    - name: Validar endpoint /healthz de n8n / Verify n8n /healthz endpoint
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ n8n_port }}/healthz"
+        status_code: 200
+      register: n8n_health
+      retries: 10
+      delay: 3
+      until: n8n_health.status == 200
+
+  handlers:
+    - name: Reiniciar stack n8n / Restart n8n stack
+      ansible.builtin.command:
+        cmd: docker compose up -d --force-recreate
+        chdir: /opt/n8n
+      changed_when: true
