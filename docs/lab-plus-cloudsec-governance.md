@@ -65,3 +65,19 @@ POD-->|SNAT 10.10.30.60|FGT<-->|IPSec|AWS
 
 - **Application:** `k8s01-security` (`MJFSysAdmin/Linux-Lab`, ruta `gitops/k8s01`, `recurse: true`)
 - **Prueba de Self-Healing:** Eliminación manual de `netpol/default-deny-all` en `prod-cde`; ArgoCD detectó el drift y la recreó automáticamente (`Synced` / `Healthy`).
+
+## Fase 3: GitOps & Self-Healing con ArgoCD
+
+### Arquitectura y Configuración
+* **Control Plane GitOps:** ArgoCD desplegado en el namespace `argocd` sobre `k8s01` (`10.10.30.60`), optimizado para homelab escalando a 0 réplicas los componentes no requeridos (`argocd-dex-server`, `argocd-notifications-controller`, `argocd-applicationset-controller`).
+* **Application Declarativa:** `k8s01-security` monitoreando `https://github.com/MJFSysAdmin/Linux-Lab.git` (rama `main`, ruta `gitops/k8s01` con `directory.recurse: true`).
+* **Política de Reconciliación:** Sincronización automática (`automated`) con `prune: true` (elimina recursos huérfanos) y `selfHeal: true` (revierte cambios manuales no autorizados).
+
+### Hardening y Resiliencia del Nodo (`k8s01`)
+* **Capacidad Física:** Memoria RAM ampliada de `8 GiB` a `12 GiB` en Proxmox (`proxmox01`) para evitar episodios de `MemoryPressure` bajo carga simultánea de K3s, Cilium, Hubble, Prometheus y ArgoCD.
+* **Umbrales de Eyección (Kubelet):** Ajuste de `eviction-hard=imagefs.available<2%,nodefs.available<2%` en `/etc/rancher/k3s/config.yaml` para evitar falsos positivos de `DiskPressure` sobre almacenamiento efímero.
+
+### Validación de Self-Healing (Chaos Drift Test)
+1. **Estado inicial:** `NetworkPolicy/default-deny-all` y `NetworkPolicy/allow-dns-egress` activas en `prod-cde` (`Synced` / `Healthy`).
+2. **Inyección de drift:** Eliminación manual de la política (`kubectl delete netpol default-deny-all -n prod-cde`).
+3. **Remediación automática:** En menos de 15 segundos, `argocd-application-controller` detectó la desviación respecto al manifiesto `gitops/k8s01/security/default-deny-cde.yaml` y recreó el objeto automáticamente, restaurando el estado `Synced` y `Healthy`.
