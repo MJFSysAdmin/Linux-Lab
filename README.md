@@ -65,6 +65,12 @@ portfolio/screenshots/           # redact before committing
 | :---: | :---: |
 | ![Enterprise Homelab Architecture — Phase 1](docs/assets/enterprise-homelab-phase1-linkedin.jpg) | ![Enterprise Homelab Architecture — Lab Plus](docs/assets/enterprise-homelab-phase2-plus.png) |
 
+| Phase 3 — Lab Plus: Cloud-Native SRE, Zero-Trust CNI & GitOps (Plus 07) |
+| :---: |
+| **CLOUD-NATIVE & GITOPS ARCHITECTURE** <br> `PLUS 07: K3S (K8S01) • CILIUM EBPF • ARGOCD SELF-HEAL` |
+| ![Cloud-Native & GitOps Architecture](docs/assets/enterprise-homelab-phase3-cloudnative.png) |
+| ✅ **Status:** Operational (`default-deny-all` enforced in `prod-cde`, ArgoCD `selfHeal: true`, Stage 06 `deploy_n8n.yaml` hardened) · [Runbook](docs/k8s-troubleshooting-runbook.md) |
+
 | Phase 3 — Lab Plus: Hybrid Cloud & IPSec VPN (Plus 07–08) |
 | :---: |
 | **HYBRID CLOUD NETWORK TOPOLOGY** <br> `PLUS 08: FORTIGATE FGT-LAB01 ↔ AWS VPC (172.31.0.0/16)` |
