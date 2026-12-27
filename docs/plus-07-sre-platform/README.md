@@ -108,3 +108,6 @@ This phase extends the **Linux-Lab** (`corp.marcelolab.local`) hybrid enterprise
 2. **Automated Security Gate:** Pushing changes to Git triggers automated validation and vulnerability scanning prior to cluster rollout.
 3. **Real-Time SLO Tracking:** Grafana displays live compliance against the **99.5% SLO** and remaining **Error Budget**.
 4. **Closed-Loop Incident Response:** Simulated service degradation triggers *Alertmanager* → **n8n**, creating a categorized incident in **GLPI** linked to its remediation runbook.
+
+### Zero-Trust CNI & SRE Observability Dashboard (`K8S01`)
+![Zero-Trust CNI & SRE Overview](07-plus-grafana-dashboard1.png)
