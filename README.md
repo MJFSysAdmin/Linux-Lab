@@ -81,7 +81,7 @@ portfolio/screenshots/           # redact before committing
 
 - **Runbook & Execution Evidence:** [docs/lab-plusplus-chaos-drill.md](docs/lab-plusplus-chaos-drill.md)
 - **Video Demo (Narrated & Subtitled):** [English (`en-US`)](docs/assets/vpn-chaos-drill-demo-EN.mp4) · [Español (`es-AR`)](docs/assets/vpn-chaos-drill-demo-ES.mp4)
-- **Closed-Loop Flow:** `FortiGate (FGT-LAB01)` $\xrightarrow{\text{SNMPv2}}$ `Zabbix 7.0 (MON01)` $\xrightarrow{\text{Webhook (svc\_n8n)}}$ `n8n SOAR + AI Triage` $\xrightarrow{\text{REST API}}$ `GLPI ITSM`
+- **Closed-Loop Flow:** `FortiGate (FGT-LAB01)` ──[`SNMPv2`]──▶ `Zabbix 7.0 (MON01)` ──[`Webhook (svc_n8n)`]──▶ `n8n SOAR + AI Triage` ──[`REST API`]──▶ `GLPI ITSM`
 - **Validated Metrics:** End-to-end automated triage in **4.3s**, decoupled local service account (`svc_n8n`), and auto-created GLPI tickets (**#160 / #161**) with MITRE ATT&CK & remediation context.
 
 ## 📖 Documentación de Referencia Rápida
