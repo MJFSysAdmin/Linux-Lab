@@ -99,7 +99,7 @@ portfolio/screenshots/           # redact before committing
 
 ### Guías de Arquitectura & Implementación (`Lab Plus` & `Lab Plus++`)
 - **[Lab Plus — AWS Hybrid Cloud (`lab-plus-aws.md`)](docs/lab-plus-aws.md)** — Mapa de servicios AWS (`VPC`, `IAM`, `EC2`, `S3`, `CloudWatch`, `SNS/SQS`, `Lambda`, `DynamoDB`, `API Gateway`) bajo controles FinOps y Zero-Trust.
-- **[Lab Plus — SRE, GitOps & Auto-remediación (`lab-plus-sre.md`)](docs/lab-plus-sre.md)** — Despliegue declarativo en `K8S01` (`ArgoCD`), observabilidad SLIs/SLOs, auto-remediación (`n8n` + `Ansible`) y [plantilla de Postmortem Blameless](sre/postmortems/TEMPLATE-bleless-postmortem.md).
+- **[Lab Plus — SRE, GitOps & Auto-remediación (`lab-plus-sre.md`)](docs/lab-plus-sre.md)** — Despliegue declarativo en `K8S01` (`ArgoCD`), observabilidad SLIs/SLOs, auto-remediación (`n8n` + `Ansible`) y [plantilla de Postmortem Blameless](sre/postmortems/TEMPLATE-blameless-postmortem.md).
 - **[Lab Plus — CloudSec & Governance (`lab-plus-cloudsec-governance.md`)](docs/lab-plus-cloudsec-governance.md)** — Policy-as-Code (`OPA/Rego` + `Conftest` en [policy/security_guardrails.rego](policy/security_guardrails.rego)), Threat Modeling **STRIDE** y registros de decisión ([ADR-001](docs/adr/ADR-001-ipsec-vault-integration.md)).
 - **[Lab Plus — Immutable DR & Ransomware Resiliency (`lab-plus-immutable-dr.md`)](docs/lab-plus-immutable-dr.md)** — Respaldo inmutable de `K8S01` hacia `LINUX01` (`Velero v1.15.0` GitOps + `MinIO` Object Lock `COMPLIANCE` 30 días).
 - **[Lab Plus++ — Chaos Drill: VPN Failover (`lab-plusplus-chaos-drill.md`)](docs/lab-plusplus-chaos-drill.md)** — Caída controlada de túnel IPsec AWS, detección SNMP en Zabbix, triaje IA en `n8n` (`4.3s`) y ticket automático en GLPI.
