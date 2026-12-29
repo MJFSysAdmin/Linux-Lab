@@ -26,7 +26,7 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | **Plus 07** | **SRE, CloudSec & GitOps Engineering** | ✅ Complete — [k3s](docs/plus-07-sre-platform/README.md) (`K8S01`), Prometheus/Grafana, [Cilium eBPF + Hubble + ArgoCD (`selfHeal`)](docs/lab-plus-cloudsec-governance.md), SLI/SLO, Alertmanager → `n8n` → `GLPI` & GitHub Actions CI |
 | **Plus 08** | **Hybrid Cloud & Perimeter Security (Lab ++)** | ✅ Complete — [FortiGate NGFW (`FGT-LAB01`) ↔ AWS VPC (`172.31.0.0/16`)](docs/plus-08-hybrid-cloud/README.md) & [AWS LocalStack IaC](docs/lab-plus-aws.md) |
 | **Lab ++** | **Hybrid Cloud (AWS) & FortiGate NGFW** | ✅ Complete — [FortiGate (`FGT-LAB01`) ↔ AWS VPC IPSec VPN & Closed-Loop Chaos Drill](docs/lab-plusplus-chaos-drill.md) (Zabbix → n8n → GLPI) |
-| Plus 09 | Cyber Resiliency, Immutable DR & AI Guardrails | ⚪ TBD — Blueprint (`Velero` + `MinIO WORM`, `Cilium` quarantine eBPF & OWASP LLM / HITL guardrails) |
+| Plus 09 | Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails | ⚪ TBD — Blueprint (`Terraform/Checkov`, `IPsec+BGP`, `Velero+MinIO WORM`, `Cilium` clean-room & OWASP LLM HITL) |
 
 ## Repository layout / Estructura
 
@@ -99,4 +99,4 @@ portfolio/screenshots/           # redact before committing
 
 ### Observabilidad & Roadmap Reciente
 - **[Grafana Zero-Trust & SRE Observability Runbook (`grafana-zero-trust-observability-runbook.md`)](docs/grafana-zero-trust-observability-runbook.md)** — Dashboard JSON y aprovisionamiento declarativo via ConfigMap en `K8S01`.
-- **[Plus 09 — Cyber Resiliency, Immutable DR & AI Guardrails (`plus-09-cyber-resiliency-ai-guardrails/README.md`)](docs/plus-09-cyber-resiliency-ai-guardrails/README.md)** — *(TBD)* Blueprint de recuperación inmutable (`Velero` + `MinIO WORM`), cuarentena eBPF (`Cilium`) y guardrails OWASP LLM / HITL en `n8n`.
+- **[Plus 09 — Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails (`plus-09-cyber-resiliency-ai-guardrails/README.md`)](docs/plus-09-cyber-resiliency-ai-guardrails/README.md)** — *(TBD)* Blueprint de gobernanza IaC (`Terraform + Checkov`), `IPsec/BGP` dinámico, DR inmutable (`Velero + MinIO WORM`), cuarentena eBPF y guardrails OWASP LLM / HITL.
