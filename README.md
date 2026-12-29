@@ -85,18 +85,27 @@ portfolio/screenshots/           # redact before committing
 - **Closed-Loop Flow:** `FortiGate (FGT-LAB01)` ──[`SNMPv2`]──▶ `Zabbix 7.0 (MON01)` ──[`Webhook (svc_n8n)`]──▶ `n8n SOAR + AI Triage` ──[`REST API`]──▶ `GLPI ITSM`
 - **Validated Metrics:** End-to-end automated triage in **4.3s**, decoupled local service account (`svc_n8n`), and auto-created GLPI tickets (**#160 / #161**) with MITRE ATT&CK & remediation context.
 
+| Phase 3 — Lab Plus: Cyber Resiliency & Immutable DR (Plus 09) |
+| :---: |
+| **IMMUTABLE DISASTER RECOVERY & RANSOMWARE RESILIENCY** <br> `PLUS 09: VELERO V1.15.0 • ARGOCD GITOPS • MINIO S3 OBJECT LOCK (WORM COMPLIANCE)` |
+| ![Immutable DR Architecture](docs/assets/plus-09-velero-minio-worm-flow.png) |
+| ✅ **Status:** Operational (`COMPLIANCE` 30d verified on `LINUX01` `192.168.0.51:9000`, `smoke-test-worm-01` root deletion blocked) · [Landing](docs/plus-09-cyber-resiliency/README.md) · [Guide](docs/lab-plus-immutable-dr.md) · [Runbook](docs/plus-09-operational-runbook-log.md) |
+
 ## 📖 Documentación de Referencia Rápida
 
-- **[Chaos Drill: Closed-Loop VPN Failover (`lab-plusplus-chaos-drill.md`)](docs/lab-plusplus-chaos-drill.md)** — Prueba controlada de caída de túnel IPSec AWS, detección SNMP en Zabbix, triaje con IA en n8n (4.3s) y apertura automática de tickets en GLPI.
+### Diccionarios & Glosarios Técnicos
+- **[Diccionario Técnico — Español (`glosario-tecnico.md`)](docs/00-Overview/glosario-tecnico.md)** — Nomenclatura de arquitectura, automatización, seguridad, Kubernetes y DR inmutable (Secciones 1–11).
+- **[Technical Glossary — English (`glosario-tecnico-en.md`)](docs/00-Overview/glosario-tecnico-en.md)** — English mirror covering virtualization, SIEM, Kubernetes, GitOps, and WORM Object Lock (Sections 1–11).
 
-* **[Diccionario Técnico (`glosario-tecnico.md`)](docs/00-Overview/glosario-tecnico.md)** — Nomenclatura, conceptos de arquitectura, automatización (Ansible), Split DNS, Sysmon/ETW y Wazuh/MITRE ATT&CK usados en el lab.
-* **[Tuning y Hardening de SIEM (`siem-tuning-and-hardening.md`)](docs/plus-03-siem-wazuh/siem-tuning-and-hardening.md)** — Configuración centralizada de `agent.conf`, despliegue de Sysmon v15.3 y validación end-to-end en `SIEM01`.
-* **[Technical Glossary — English (`glosario-tecnico-en.md`)](docs/00-Overview/glosario-tecnico-en.md)** — English mirror covering Proxmox, Ansible, Split DNS, Sysmon/ETW, Wazuh/MITRE ATT&CK, `pfSense`, `Zabbix`, and `HashiCorp Vault`.
-- **[Lab Plus — AWS Hybrid Cloud & Event-Driven Architecture (`lab-plus-aws.md`)](docs/lab-plus-aws.md)** — Mapa de servicios AWS (`VPC`, `IAM`, `EC2`, `S3`, `CloudWatch`, `SNS/SQS`, `Lambda`, `DynamoDB`, `API Gateway`) integrados al laboratorio híbrido bajo controles FinOps y Zero-Trust.
-- **[Lab Plus SRE — GitOps, SLOs y Auto-remediación (`lab-plus-sre.md`)](docs/lab-plus-sre.md)** — Despliegue declarativo en `k8s01` (ArgoCD), observabilidad basada en SLIs/SLOs/Error Budgets, auto-remediación (`n8n` + Ansible) con cálculo de MTTD/MTTR y [plantilla de Postmortem Blameless](sre/postmortems/TEMPLATE-blameless-postmortem.md).
+### Guías de Arquitectura & Implementación (`Lab Plus` & `Lab Plus++`)
+- **[Lab Plus — AWS Hybrid Cloud (`lab-plus-aws.md`)](docs/lab-plus-aws.md)** — Mapa de servicios AWS (`VPC`, `IAM`, `EC2`, `S3`, `CloudWatch`, `SNS/SQS`, `Lambda`, `DynamoDB`, `API Gateway`) bajo controles FinOps y Zero-Trust.
+- **[Lab Plus — SRE, GitOps & Auto-remediación (`lab-plus-sre.md`)](docs/lab-plus-sre.md)** — Despliegue declarativo en `K8S01` (`ArgoCD`), observabilidad SLIs/SLOs, auto-remediación (`n8n` + `Ansible`) y [plantilla de Postmortem Blameless](sre/postmortems/TEMPLATE-bleless-postmortem.md).
+- **[Lab Plus — CloudSec & Governance (`lab-plus-cloudsec-governance.md`)](docs/lab-plus-cloudsec-governance.md)** — Policy-as-Code (`OPA/Rego` + `Conftest` en [policy/security_guardrails.rego](policy/security_guardrails.rego)), Threat Modeling **STRIDE** y registros de decisión ([ADR-001](docs/adr/ADR-001-ipsec-vault-integration.md)).
+- **[Lab Plus — Immutable DR & Ransomware Resiliency (`lab-plus-immutable-dr.md`)](docs/lab-plus-immutable-dr.md)** — Respaldo inmutable de `K8S01` hacia `LINUX01` (`Velero v1.15.0` GitOps + `MinIO` Object Lock `COMPLIANCE` 30 días).
+- **[Lab Plus++ — Chaos Drill: VPN Failover (`lab-plusplus-chaos-drill.md`)](docs/lab-plusplus-chaos-drill.md)** — Caída controlada de túnel IPsec AWS, detección SNMP en Zabbix, triaje IA en `n8n` (`4.3s`) y ticket automático en GLPI.
+
+### Runbooks Operativos & Observabilidad
+- **[Plus 09 — Cyber Resiliency & Immutable DR (`plus-09-cyber-resiliency/README.md`)](docs/plus-09-cyber-resiliency/README.md)** — Índice del módulo (`Workstation ↔ K8S01 ↔ LINUX01`), [Blueprint completo](docs/plus-09-cyber-resiliency-immutable-dr-ai-guardrails.md) y [Bitácora operativa WORM](docs/plus-09-operational-runbook-log.md).
+- **[Grafana Zero-Trust & SRE Observability (`grafana-zero-trust-observability-runbook.md`)](docs/grafana-zero-trust-observability-runbook.md)** — Dashboard JSON y aprovisionamiento declarativo via ConfigMap en `K8S01`.
 - **[K3s & GitOps Troubleshooting Runbook (`k8s-troubleshooting-runbook.md`)](docs/k8s-troubleshooting-runbook.md)** — Metodología descendente (*Top-Down*) de 4 capas para diagnosticar `Pending`/`Evicted`, presión de recursos y CNI Cilium.
-- **[Lab Plus CloudSec & Governance (`lab-plus-cloudsec-governance.md`)](docs/lab-plus-cloudsec-governance.md)** — Policy-as-Code (`OPA/Rego` + `Conftest` en [policy/security_guardrails.rego](policy/security_guardrails.rego)), Threat Modeling **STRIDE** y registros de gobierno arquitectónico ([ADR-001](docs/adr/ADR-001-ipsec-vault-integration.md)).
-
-### Observabilidad & Roadmap Reciente
-- **[Grafana Zero-Trust & SRE Observability Runbook (`grafana-zero-trust-observability-runbook.md`)](docs/grafana-zero-trust-observability-runbook.md)** — Dashboard JSON y aprovisionamiento declarativo via ConfigMap en `K8S01`.
-- **[Plus 09 — Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails (`plus-09-cyber-resiliency-immutable-dr-ai-guardrails.md`)](docs/plus-09-cyber-resiliency-immutable-dr-ai-guardrails.md)** — *(Complete)* Blueprint de gobernanza IaC (`Terraform + Checkov`), `IPsec/BGP` dinámico, DR inmutable (`Velero + MinIO WORM`), cuarentena eBPF y guardrails OWASP LLM / HITL.
+- **[Tuning y Hardening de SIEM (`siem-tuning-and-hardening.md`)](docs/plus-03-siem-wazuh/siem-tuning-and-hardening.md)** — Configuración centralizada de `agent.conf`, despliegue de Sysmon v15.3 y validación E2E en `SIEM01`.
