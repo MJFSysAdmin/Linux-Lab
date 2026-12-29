@@ -1,0 +1,54 @@
+# Plus 09 - Phase 3: Velero BackupStorageLocation (MinIO WORM) & Tiered Schedules
+apiVersion: velero.io/v1
+kind: BackupStorageLocation
+metadata:
+  name: minio-worm-vault
+  namespace: velero
+spec:
+  provider: aws
+  default: true
+  objectStorage:
+    bucket: k8s01-immutable-backups
+    prefix: k8s01-cluster
+  config:
+    region: us-east-1
+    s3ForcePathStyle: "true"
+    s3Url: http://10.10.30.20:9000
+    checksumAlgorithm: ""
+---
+# Tier 0: GitOps, Identity & CNI state (Every 6 hours, 14-day WORM retention)
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: tier0-control-plane-6h
+  namespace: velero
+  labels:
+    tier: tier-0
+    compliance: worm-immutable
+spec:
+  schedule: "0 */6 * * *"
+  template:
+    includedNamespaces:
+      - argocd
+      - kube-system
+    ttl: 336h0m0s
+    storageLocation: minio-worm-vault
+    defaultVolumesToFsBackup: false
+---
+# Tier 1: Core Business Workloads in prod-cde (Hourly, 30-day WORM retention)
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: tier1-prod-cde-hourly
+  namespace: velero
+  labels:
+    tier: tier-1
+    compliance: worm-immutable
+spec:
+  schedule: "0 * * * *"
+  template:
+    includedNamespaces:
+      - prod-cde
+    ttl: 720h0m0s
+    storageLocation: minio-worm-vault
+    defaultVolumesToFsBackup: true
