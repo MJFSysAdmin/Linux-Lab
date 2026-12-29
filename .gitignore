@@ -26,3 +26,6 @@ terraform.tfvars
 *.tfvars
 !*.tfvars.example
 crash.log
+
+# Allow illustrated handbooks in Learning track
+!Learning/**/*.docx
