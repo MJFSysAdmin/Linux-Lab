@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ENDPOINT="${S3_ENDPOINT:-http://10.10.30.20:9000}"
+ENDPOINT="${S3_ENDPOINT:-http://192.168.0.51:9000}"
 BUCKET="${IMMUTABLE_BUCKET:-k8s01-immutable-backups}"
 TEST_KEY="worm-audit-probe-$(date +%s).txt"
 

@@ -13,7 +13,7 @@ spec:
   config:
     region: us-east-1
     s3ForcePathStyle: "true"
-    s3Url: http://10.10.30.20:9000
+    s3Url: http://192.168.0.51:9000
     checksumAlgorithm: ""
 ---
 # Tier 0: GitOps, Identity & CNI state (Every 6 hours, 14-day WORM retention)
