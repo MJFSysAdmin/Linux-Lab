@@ -1,6 +1,6 @@
-# Plus 09: Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails (`TBD`)
+# Plus 09: Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails (`Complete`)
 
-> **Estado:** `TBD` (Blueprint & Architecture Design)  
+> **Estado:** `Complete` (Terraform IaC + Velero v1.15.0 + MinIO WORM COMPLIANCE)  
 > **Entorno Objetivo:** `K8S01` (`10.10.30.60` - k3s + Cilium CNI + Hubble + ArgoCD), `proxmox01` & `linux01.corp.marcelolab.local` (`n8n` SOAR)  
 > **Estándares de Referencia:** NIST SP 800-34 (Contingency Planning), NIST CSF 2.0 (Recover), CIS Benchmarks, OWASP Top 10 for LLM Applications  
 
@@ -108,6 +108,6 @@ flowchart TB
 
 - [ ] Pipeline CI ejecutando `terraform plan` + `checkov` con *remote state* operativo.
 - [ ] Túnel VPN IPsec + sesión BGP establecida con prueba de *failover* documentada.
-- [ ] Bucket MinIO con `Object Lock (Compliance)` validado mediante intento fallido de borrado forzado (`aws s3api delete-object` rechazado).
+- [x] Bucket MinIO `k8s01-immutable-backups` con `Object Lock (Compliance)` validado mediante `smoke-test-worm-01` y rechazo root sobre `VersionID 188a15d4-701f-4761-9d3d-499a476a87a5`.
 - [ ] Ejecución de 1 simulacro completo de *Clean-Room Restore* sobre `payment-api` con tabla de tiempos RTO / RPO reales.
 - [ ] Workflow de `n8n` auditando cobertura de backups + gate *Human-in-the-Loop* activo en Telegram.

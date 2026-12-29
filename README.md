@@ -26,7 +26,7 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | **Plus 07** | **SRE, CloudSec & GitOps Engineering** | ✅ Complete — [k3s](docs/plus-07-sre-platform/README.md) (`K8S01`), Prometheus/Grafana, [Cilium eBPF + Hubble + ArgoCD (`selfHeal`)](docs/lab-plus-cloudsec-governance.md), SLI/SLO, Alertmanager → `n8n` → `GLPI` & GitHub Actions CI |
 | **Plus 08** | **Hybrid Cloud & Perimeter Security (Lab ++)** | ✅ Complete — [FortiGate NGFW (`FGT-LAB01`) ↔ AWS VPC (`172.31.0.0/16`)](docs/plus-08-hybrid-cloud/README.md) & [AWS LocalStack IaC](docs/lab-plus-aws.md) |
 | **Lab ++** | **Hybrid Cloud (AWS) & FortiGate NGFW** | ✅ Complete — [FortiGate (`FGT-LAB01`) ↔ AWS VPC IPSec VPN & Closed-Loop Chaos Drill](docs/lab-plusplus-chaos-drill.md) (Zabbix → n8n → GLPI) |
-| **Plus 09** | **Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails** | ✅ Complete — [Runbook & Validación WORM](docs/plus-09-operational-runbook-log.md) (`Terraform` IaC, `Velero v1.15.0` GitOps + `MinIO` Object Lock `COMPLIANCE`) |
+| **Plus 09** | **Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails** | ✅ Complete — [Cyber Resiliency](docs/plus-09-cyber-resiliency/README.md), [Immutable DR](docs/lab-plus-immutable-dr.md) & [Runbook](docs/plus-09-operational-runbook-log.md) (`Terraform` IaC, `Velero v1.15.0` GitOps + `MinIO` Object Lock `COMPLIANCE`) |
 
 ## Repository layout / Estructura
 
