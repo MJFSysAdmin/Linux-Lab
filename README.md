@@ -21,12 +21,12 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | 05 | Security / vulnerability management | ✅ Complete — `SEC01` OpenVAS (0 Critical/High), TLS 1.2+, HTTPS & RPC hardening |
 | 06 | Automation | ✅ Complete — Ansible SOAR deployment playbook ([`deploy_n8n.yaml`](ansible/soar/deploy_n8n.yaml)) with Vault/idempotent `.env`, cron backups & `/healthz` check |
 | 07 | Portfolio | ✅ Complete — Executive architecture summary, Grafana Zero-Trust dashboard & runbooks |
-| Plus 09 | Cyber Resiliency, Immutable DR & AI Guardrails | ⚪ TBD — Blueprint (`Velero` + `MinIO WORM`, `Cilium` quarantine eBPF & OWASP LLM / HITL guardrails) |
 | **Plus 01–05** | **Network Segmentation, IAM, SIEM, ITSM & SOAR** | ✅ Complete — [pfSense](docs/plus-01-network-segmentation/README.md) (`FW01`), [Keycloak/Vault/Guacamole](docs/plus-02-iam-secrets/README.md) (`IAM01`), [Wazuh](docs/plus-03-siem-wazuh/README.md) (`SIEM01`), [GLPI + Kuma](docs/plus-04-itsm-and-ops/glpi-itsm.md) (`LINUX01`), [SOAR n8n](docs/plus-05-soar-tip-ai/README.md) |
 | **Plus 06** | **Hardening, S3 WORM Backups & DR Drill** | ✅ Complete — [CIS + LAPS + gMSA (33%→42%)](docs/plus-06-infra-hardening/README.md), [WORM & Backrest](docs/plus-06-infra-hardening/06-immutable-worm-backups.md) (`BACKUP01`), [DR Drill (`RTO: 89s` / `RPO: 24h`)](docs/plus-06-infra-hardening/07-disaster-recovery-drill.md) |
 | **Plus 07** | **SRE, CloudSec & GitOps Engineering** | ✅ Complete — [k3s](docs/plus-07-sre-platform/README.md) (`K8S01`), Prometheus/Grafana, [Cilium eBPF + Hubble + ArgoCD (`selfHeal`)](docs/lab-plus-cloudsec-governance.md), SLI/SLO, Alertmanager → `n8n` → `GLPI` & GitHub Actions CI |
-| **Lab ++** | **Hybrid Cloud (AWS) & FortiGate NGFW** | ✅ Complete — [FortiGate (`FGT-LAB01`) ↔ AWS VPC IPSec VPN & Closed-Loop Chaos Drill](docs/lab-plusplus-chaos-drill.md) (Zabbix → n8n → GLPI) |
 | **Plus 08** | **Hybrid Cloud & Perimeter Security (Lab ++)** | ✅ Complete — [FortiGate NGFW (`FGT-LAB01`) ↔ AWS VPC (`172.31.0.0/16`)](docs/plus-08-hybrid-cloud/README.md) & [AWS LocalStack IaC](docs/lab-plus-aws.md) |
+| **Lab ++** | **Hybrid Cloud (AWS) & FortiGate NGFW** | ✅ Complete — [FortiGate (`FGT-LAB01`) ↔ AWS VPC IPSec VPN & Closed-Loop Chaos Drill](docs/lab-plusplus-chaos-drill.md) (Zabbix → n8n → GLPI) |
+| Plus 09 | Cyber Resiliency, Immutable DR & AI Guardrails | ⚪ TBD — Blueprint (`Velero` + `MinIO WORM`, `Cilium` quarantine eBPF & OWASP LLM / HITL guardrails) |
 
 ## Repository layout / Estructura
 
