@@ -99,4 +99,4 @@ portfolio/screenshots/           # redact before committing
 
 ### Observabilidad & Roadmap Reciente
 - **[Grafana Zero-Trust & SRE Observability Runbook (`grafana-zero-trust-observability-runbook.md`)](docs/grafana-zero-trust-observability-runbook.md)** — Dashboard JSON y aprovisionamiento declarativo via ConfigMap en `K8S01`.
-- **[Plus 09 — Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails (`plus-09-cyber-resiliency-ai-guardrails/README.md`)](docs/plus-09-cyber-resiliency-ai-guardrails/README.md)** — *(TBD)* Blueprint de gobernanza IaC (`Terraform + Checkov`), `IPsec/BGP` dinámico, DR inmutable (`Velero + MinIO WORM`), cuarentena eBPF y guardrails OWASP LLM / HITL.
+- **[Plus 09 — Enterprise IaC, Hybrid Networking, Cyber Resiliency & AI Guardrails (`plus-09-cyber-resiliency-immutable-dr-ai-guardrails.md`)](docs/plus-09-cyber-resiliency-immutable-dr-ai-guardrails.md)** — *(TBD)* Blueprint de gobernanza IaC (`Terraform + Checkov`), `IPsec/BGP` dinámico, DR inmutable (`Velero + MinIO WORM`), cuarentena eBPF y guardrails OWASP LLM / HITL.
