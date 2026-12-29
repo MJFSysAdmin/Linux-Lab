@@ -25,7 +25,8 @@ Simulate a medium-to-large corporate environment to practice and demonstrate: Ac
 | **Lab ++** | **Hybrid Cloud (AWS) & FortiGate NGFW** | ✅ Complete — [FortiGate (`FGT-LAB01`) ↔ AWS VPC IPSec VPN & Closed-Loop Chaos Drill](docs/lab-plusplus-chaos-drill.md) (Zabbix → n8n → GLPI) |
 | **Plus 08** | **Hybrid Cloud & Perimeter Security (Lab ++)** | ✅ Complete — [FortiGate NGFW (`FGT-LAB01`) ↔ AWS VPC (`172.31.0.0/16`)](docs/plus-08-hybrid-cloud/README.md) & [AWS LocalStack IaC](docs/lab-plus-aws.md) |
 | 06 | Automation | ✅ Complete — Ansible SOAR deployment playbook ([`deploy_n8n.yaml`](ansible/soar/deploy_n8n.yaml)) with Vault/idempotent `.env`, cron backups & `/healthz` check |
-| 07 | Portfolio | ⚪ Planned |
+| 07 | Portfolio | ✅ Complete — Executive architecture summary, Grafana Zero-Trust dashboard & runbooks |
+| Plus 09 | Cyber Resiliency, Immutable DR & AI Guardrails | ⚪ TBD — Blueprint (`Velero` + `MinIO WORM`, `Cilium` quarantine eBPF & OWASP LLM / HITL guardrails) |
 
 ## Repository layout / Estructura
 
