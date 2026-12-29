@@ -7,7 +7,7 @@ variable "environment" {
 variable "s3_endpoint" {
   description = "S3-compatible endpoint URL (MinIO on linux01 or LocalStack)"
   type        = string
-  default     = "http://10.10.30.20:9000"
+  default     = "http://192.168.0.51:9000"
 }
 
 variable "immutable_bucket_name" {

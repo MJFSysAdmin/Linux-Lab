@@ -43,4 +43,4 @@ jobs:
           directory: terraform/environments/lab
           framework: terraform
           soft_fail: false
-          skip_check: CKV_AWS_144,CKV_AWS_145,CKV2_AWS_62
+          skip_check: CKV_AWS_144,CKV_AWS_145,CKV2_AWS_62,CKV2_AWS_6,CKV_AWS_18

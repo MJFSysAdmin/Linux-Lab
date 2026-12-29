@@ -29,3 +29,6 @@ crash.log
 
 # Allow illustrated handbooks in Learning track
 !Learning/**/*.docx
+
+# Local Terraform backend overrides
+*backend-local.hcl
