@@ -31,3 +31,11 @@
 
 ### Fase 4 & Fase 5 — Clean-Room Recovery & AI Guardrails
 * **RPO medido:** `TBD` | **RTO medido:** `TBD`
+
+## Registro de ejecución — 2026-12-29 (Commit `3c61a2b`)
+
+- **Estado:** Operativo y verificado en `minio-worm-vault` (`LINUX01` / `192.168.0.51`), bucket `k8s01-immutable-backups`.
+- **Transporte Terraform:** Backend S3 (`linux-lab-tfstate`, key `plus-09/terraform.tfstate`) y provider AWS `v6.75.0` apuntados vía túnel local a `http://127.0.0.1:9000` (el endpoint documentado `10.10.30.20:9000` no responde en la red actual).
+- **Recursos gestionados en state:** `aws_s3_bucket.velero_immutable`, `aws_s3_bucket_versioning.velero_versioning` y `aws_s3_bucket_object_lock_configuration.velero_worm` (`COMPLIANCE`, `30` días).
+- **Exclusiones intencionales por API de MinIO:** `velero_sse` (`501 NotImplemented` sin KMS) y `velero_pab` (`400 MalformedXML`) fuera de la aplicación activa.
+- **Evidencia WORM:** `worm-check.txt` (`cc28d2b6-1a56-40ee-aea1-28ddaf460e71`) rechazó `DELETE` con `400 InvalidRequest` (*Object is WORM protected and cannot be overwritten*).
