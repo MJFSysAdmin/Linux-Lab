@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: velero
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://vmware-tanzu.github.io/helm-charts
+      chart: velero
+      targetRevision: 8.1.0
+      helm:
+        releaseName: velero
+        valuesObject:
+          upgradeCRDs: false
+          cleanUpCRDs: false
+          configuration:
+            backupStorageLocation: []
+            volumeSnapshotLocation: []
+          credentials:
+            useSecret: true
+            existingSecret: cloud-credentials
+          initContainers:
+            - name: velero-plugin-for-aws
+              image: velero/velero-plugin-for-aws:v1.11.0
+              imagePullPolicy: IfNotPresent
+              volumeMounts:
+                - mountPath: /target
+                  name: plugins
+          snapshotsEnabled: false
+          deployNodeAgent: true
+          nodeAgent:
+            podVolumePath: /var/lib/kubelet/pods
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+    - repoURL: https://github.com/MJFSysAdmin/Linux-Lab.git
+      targetRevision: main
+      path: kubernetes/dr-resiliency
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: velero
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
