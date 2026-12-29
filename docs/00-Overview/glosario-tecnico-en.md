@@ -174,3 +174,18 @@ Quick reference of key terminology, naming conventions, and architectural concep
 | **Configuration Drift** | Governance / Compliance | Unauthorized or manual divergence between live cluster state and declared Git configuration. | Simulated by manually deleting `netpol/default-deny-all` in `prod-cde`. |
 | **Self-Healing (`selfHeal`)** | GitOps / Remediation | Automated ArgoCD capability that detects configuration drift and reverts live resources back to Git state. | Recreated `default-deny-all` within 15 seconds during chaos drift validation. |
 | **Prune (`prune`)** | GitOps / Lifecycle | ArgoCD sync option automatically deleting live cluster resources once their manifests are removed from Git. | Enabled on `k8s01-security` alongside `selfHeal: true`. |
+
+## 11. Cyber Resiliency, Immutable DR & AI Guardrails (Plus 09)
+
+| Term / Nomenclature | Scope | Technical Definition | Lab Implementation |
+| :--- | :--- | :--- | :--- |
+| **WORM (*Write Once, Read Many*)** | Immutable Storage / Compliance | Data storage model preventing objects from being modified, overwritten, or deleted during a defined retention period. | Enforced on MinIO bucket `k8s01-immutable-backups` on `LINUX01` (`192.168.0.51:9000`) for 30 days. |
+| **S3 Object Lock (`COMPLIANCE` Mode)** | Cloud Storage / Ransomware Defense | Strictest S3 retention mode blocking version deletion or retention shortening even for root administrators until expiration. | Validated via `mc rm --version-id` with `MINIO_ROOT_USER` rejected (`WORM protected and cannot be overwritten`). |
+| **Delete Marker** | S3 Versioning | Placeholder record created on unversioned `DELETE` calls that hides an object from listings while keeping the locked version intact. | Observed (`0ad5ea9e-...`) and cleaned up while preserving real `VersionID 188a15d4-701f-4761-9d3d-499a476a87a5`. |
+| **Velero** | Kubernetes / Disaster Recovery | Open-source tool for backing up, restoring, and migrating Kubernetes API resources and persistent volumes to S3 storage. | Deployed on `K8S01` (`v1.15.0` + `velero-plugin-for-aws:v1.11.0`) via ArgoCD GitOps (`Synced / Healthy`). |
+| **BSL (*BackupStorageLocation*)** | Kubernetes / Velero CRD | Custom resource binding Velero to an S3-compatible target bucket and prefix for storing backup artifacts. | Configured as `minio-worm-vault` (`Available`, prefix `k8s01-cluster`) pointing to `192.168.0.51:9000`. |
+| **Node Agent (`node-agent`)** | Kubernetes / Velero DaemonSet | Per-node agent performing file-system-level backups of mounted Pod volumes. | Running (`1/1`) across `K8S01` nodes alongside the main `velero` controller pod. |
+| **Server-Side Apply & `upgradeCRDs: false`** | Kubernetes / Helm & ArgoCD | Applying large CRDs directly on the API Server and disabling Helm upgrade hooks to avoid deprecated hook images. | Applied Velero `v1.15.0` CRDs `--server-side` and set `upgradeCRDs: false` to bypass `bitnami/kubectl:1.37`. |
+| **Endpoint Drift** | Networking / IaC Governance | Divergence between hardcoded/stale IP addresses in manifests and actual reachable infrastructure endpoints. | Remediated stale `10.10.30.20:9000` references to active `LINUX01` endpoint `192.168.0.51:9000`. |
+| **Clean-Room Restore** | Cyber Recovery / GameDay | Restoring backups into a network-isolated namespace (`default-deny`) to audit integrity before production cutover. | Designed as Phase 4 drill isolating recovered workloads with `CiliumNetworkPolicy`. |
+| **HITL (*Human-in-the-Loop*) & OWASP LLM** | AI Security / SOAR Governance | Security guardrails (`LLM01`, `LLM02`, `LLM06`) requiring explicit human approval before executing automated remediations. | Blueprinted in `n8n` SOAR workflows with Telegram approval gates and PII/token sanitization. |
